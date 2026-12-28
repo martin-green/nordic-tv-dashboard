@@ -55,6 +55,9 @@
     "win": {
       "target": [
         "nsis"
+      ],
+      "electronLanguages": [
+        "en-US"
       ]
     },
     "nsis": {
@@ -63,7 +66,8 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "deleteAppDataOnUninstall": false,
-      "artifactName": "Nordic TV Overview Installer.${ext}"
+      "artifactName": "Nordic TV Overview Installer.${ext}",
+      "differentialPackage": false
     }
   },
   "license": "UNLICENSED"

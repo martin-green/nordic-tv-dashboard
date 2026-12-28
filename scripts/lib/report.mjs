@@ -26,7 +26,8 @@ export function reportData(bundle, options = {}) {
 }
 
 export function reportHtml(bundle, options) {
-  const read = (f) => fs.readFileSync(path.join(ROOT, 'public', f), 'utf8');
+  // Git can give files Windows line endings, so they are made the same first.
+  const read = (f) => fs.readFileSync(path.join(ROOT, 'public', f), 'utf8').replaceAll('\r\n', '\n');
   const data = reportData(bundle, options);
   const swap = (s, from, to) => { if (s.split(from).length !== 2) throw new Error(`Report template: expected one "${from}"`); return s.replace(from, () => to); };
   const code = `${read('model.js').replace(/^export /gm, '')}\n${read('app.js').replace(/^import .* from '\.\/model\.js';\r?\n/, '')}`;

@@ -52,11 +52,9 @@ const KINDS = {
       `-c.directories.output=${out}`, `-c.electronVersion=${electron}`, '-c.npmRebuild=false'], { cwd: dir, stdio: 'inherit' });
     const made = fs.readdirSync(out).filter((f) => /\.(?:exe|dmg)$/.test(f)).map((f) => { fs.copyFileSync(path.join(out, f), path.join(DIST, f)); return path.join(DIST, f); });
     if (!made.length) throw new Error('The build finished without an installer');
-    if (process.platform === 'win32') {
-      const guide = path.join(DIST, 'Windows guide.html');
-      fs.copyFileSync(path.join(ROOT, 'docs', 'windows-guide.html'), guide);
-      made.push(guide);
-    }
+    const [guide, source] = process.platform === 'win32' ? ['Windows guide.html', 'windows-guide.html'] : ['Mac guide.html', 'mac-dmg-guide.html'];
+    fs.copyFileSync(path.join(ROOT, 'docs', source), path.join(DIST, guide));
+    made.push(path.join(DIST, guide));
     return made;
   },
 };

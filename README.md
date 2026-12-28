@@ -17,6 +17,21 @@ A fresh copy has no data. Press **Refresh** in the dashboard to fetch it: review
 
 Open http://localhost:4173. The page is only reachable from this computer.
 
+## Make a release
+
+GitHub builds the installers for Windows and both kinds of Mac, starts each app once to check it, and puts the files in a draft release.
+
+```
+npm run refresh         if the installers should have fresh data
+npm run data:upload     uploads the data, which is not in the code
+npm version minor       raises the version, commits and makes the tag
+git push --follow-tags  starts the build
+```
+
+Follow the build under **Actions** on GitHub. When it is done, open **Releases**, check the draft and press **Publish release**. To try a build without a release, open Actions > Release and press **Run workflow**.
+
+The data goes to a release called `data`. It needs the GitHub CLI (`gh auth login`), and refuses to upload if the repository is not private. Private repositories have a limited number of free build minutes each month, and Mac minutes count several times over.
+
 ## Windows app
 
 `npm run dist` on a PC makes `dist/Nordic TV Overview Installer.exe`, with `Windows guide.html` next to it for the person who installs it. Setting up a PC for development is described in `docs/develop-windows.html`.
@@ -25,7 +40,7 @@ Packages include the data in `data`, so refresh first. They are always built fro
 
 ## Mac app
 
-To give the app to someone with a Mac, run `npm run zip:mac` and send them `dist/Nordic TV Overview Setup.zip`. It holds a step-by-step guide, `START HERE.html`, written for people without developer tools (source: `docs/mac-guide.html`). The zip has the current data but no Meta token and no Google Cloud project.
+The easiest way is to send the `.dmg` file and `Mac guide.html` from a release. Without a release, run `npm run zip:mac` and send them `dist/Nordic TV Overview Setup.zip`. It holds a step-by-step guide, `START HERE.html`, written for people without developer tools (source: `docs/mac-guide.html`). The zip has the current data but no Meta token and no Google Cloud project.
 
 On a Mac with Node.js 22.12 or newer:
 

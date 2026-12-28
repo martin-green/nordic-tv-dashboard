@@ -1,0 +1,128 @@
+# Builds the Windows and Mac installers.
+#   Push a tag such as v1.1.0   builds, tests and puts the files in a draft release
+#   Run by hand (Actions tab)   the same build, but the files are only kept for a day
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test
+      - name: The tag must match the version in package.json
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$version" ]; then
+            echo "::error::The tag is $TAG but package.json says $version. Make releases with: npm version minor"
+            exit 1
+          fi
+
+  build:
+    needs: test
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      # The collected data is not in the code. "npm run data:upload" puts it in a release called "data".
+      - name: Fetch the data to pack into the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release download data --repo "$GITHUB_REPOSITORY" --pattern data.tgz; then
+            echo "::error::There is no uploaded data, so the app would start empty. Run: npm run data:upload"
+            exit 1
+          fi
+          mkdir -p data
+          tar -xzf data.tgz -C data
+          ls -l data
+
+      - name: Build the installers
+        run: npm run dist
+
+      - name: Install and start the app (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process 'dist\Nordic TV Overview Installer.exe' -ArgumentList '/S' -Wait
+          node scripts/check-app.mjs "$env:LOCALAPPDATA\Programs\nordic-tv-dashboard\Nordic TV Overview.exe"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Open the disk images and start the app (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          for arch in arm64 x64; do
+            hdiutil attach "dist/Nordic TV Overview Mac $arch.dmg" -mountpoint "/tmp/$arch" -nobrowse -quiet
+            codesign --verify --deep --strict "/tmp/$arch/Nordic TV Overview.app"
+          done
+          ditto "/tmp/$(node -p process.arch)/Nordic TV Overview.app" "/tmp/app/Nordic TV Overview.app"
+          node scripts/check-app.mjs "/tmp/app/Nordic TV Overview.app/Contents/MacOS/Nordic TV Overview"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installers-${{ runner.os }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*guide.html
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: installers-*
+          path: files
+          merge-multiple: true
+      - name: Create a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cat > notes.md <<'NOTES'
+          | Computer | File |
+          | --- | --- |
+          | Windows 11 | the file ending in **Installer.exe** |
+          | Mac with an Apple chip (M1 or newer) | the file ending in **arm64.dmg** |
+          | Mac with an Intel processor | the file ending in **x64.dmg** |
+
+          Send the guide for Windows or Mac together with the installer. The apps are not signed, so the computer shows a warning the first time. The guides explain what to do.
+          NOTES
+          gh release create "$TAG" files/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Nordic TV Overview $TAG" --notes-file notes.md

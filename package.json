@@ -1,0 +1,70 @@
+{
+  "name": "nordic-tv-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Nordic TV competitor overview: ad activity, reviews and awards for Samsung, LG, TCL and Hisense",
+  "scripts": {
+    "start": "node server.mjs",
+    "refresh": "node scripts/refresh.mjs",
+    "refresh:google": "node scripts/refresh.mjs google",
+    "refresh:meta": "node scripts/refresh.mjs meta",
+    "refresh:reviews": "node scripts/refresh.mjs reviews",
+    "refresh:awards": "node scripts/refresh.mjs awards",
+    "test": "node --test",
+    "app": "electron .",
+    "dist": "node scripts/package.mjs installer",
+    "install:mac": "node scripts/install-mac.mjs",
+    "zip:mac": "node scripts/package.mjs mac",
+    "zip:source": "node scripts/package.mjs source"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "Nordic TV Overview",
+  "main": "electron/main.mjs",
+  "build": {
+    "appId": "local.nordic-tv-overview",
+    "files": [
+      "electron/**",
+      "server.mjs",
+      "scripts/**",
+      "public/**",
+      "config/**",
+      "!config/local.json",
+      "data/*.json",
+      "!data/status.json",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.business",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Nordic TV Overview Installer.${ext}"
+    }
+  },
+  "license": "UNLICENSED"
+}

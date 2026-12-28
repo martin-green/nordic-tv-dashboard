@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nordic TV Overview: Windows guide</title>
+<style>
+:root { color-scheme: light dark; --page: #f9f9f9; --card: #fff; --ink: #191919; --soft: #666; --line: #ddd; --accent: #2370cd; --code: #eef1f5; }
+@media (prefers-color-scheme: dark) { :root { --page: #0b0b0b; --card: #191919; --ink: #efefef; --soft: #a5a5a5; --line: #383838; --accent: #6aabf1; --code: #272b31; } }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 40px 20px 80px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; } h2 { font-size: 23px; margin: 52px 0 6px; } h3 { font-size: 18px; margin: 30px 0 4px; }
+p { margin: 10px 0; } a { color: var(--accent); } .soft { color: var(--soft); }
+ol, ul { padding-left: 26px; } li { margin: 10px 0; }
+code { background: var(--code); border-radius: 5px; padding: 2px 6px; font: 15px/1.5 ui-monospace, Menlo, monospace; }
+pre { background: var(--code); border-radius: 8px; padding: 12px 14px; margin: 8px 0; overflow-x: auto; user-select: all; -webkit-user-select: all; } pre code { background: none; padding: 0; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 7px; font: inherit; font-size: 15px; background: var(--card); }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 20px; margin: 18px 0; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; margin: 10px 0; } summary { cursor: pointer; font-weight: 600; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; } th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+<h1>Nordic TV Overview on your PC</h1>
+<p class="soft">Compares Samsung, LG, TCL and Hisense in Sweden, Norway, Finland, Denmark and Iceland: ads, test reviews and awards. For Windows 11.</p>
+<div class="box">
+  <p><strong>Only Part 1 is needed to get started.</strong> The app comes with data already in it. Parts 3 and 4 are for when you want to update the ad figures yourself.</p>
+  <ul>
+    <li><a href="#install">Part 1: Install the app</a></li>
+    <li><a href="#use">Part 2: Use the app</a></li>
+    <li><a href="#google">Part 3: Update Google ads (optional)</a></li>
+    <li><a href="#meta">Part 4: Update Facebook and Instagram ads (optional)</a></li>
+    <li><a href="#help">If something goes wrong</a></li>
+  </ul>
+</div>
+
+<h2 id="install">Part 1: Install the app</h2>
+<p>You need about 500 MB of free space. You do not need an administrator password.</p>
+<ol>
+  <li>Double-click <strong>Nordic TV Overview Installer.exe</strong>.</li>
+  <li>Windows may show a blue box that says <strong>Windows protected your PC</strong>. This is because the app is not signed with a paid certificate. If you got the file directly from someone you trust, press <strong>More info</strong> and then <strong>Run anyway</strong>.</li>
+  <li>Wait a moment. The app installs and opens by itself.</li>
+</ol>
+<p>From now on, open <strong>Nordic TV Overview</strong> from the desktop or the Start menu. You can delete the installer.</p>
+
+<h2 id="use">Part 2: Use the app</h2>
+<h3>Look at the figures</h3>
+<p>Use the buttons above the charts to choose country, channel and products. Hold the pointer over a chart to see exact figures.</p>
+<ul>
+  <li><strong>Spend is an estimate.</strong> Google and Meta do not publish what companies pay. You can change the prices behind the estimate under <strong>Method</strong> at the bottom.</li>
+  <li><strong>Google figures cover all products, not just TVs.</strong> The choice <strong>Consumer electronics</strong> comes closest to TVs, but also includes other electronics.</li>
+  <li><strong>TCL's Google figures are far too low</strong>, because most of its ads run through agencies.</li>
+</ul>
+
+<h3>Save a report to share</h3>
+<ol>
+  <li>Choose the filters you want the reader to see first.</li>
+  <li>Press <strong>Save report</strong> at the top right.</li>
+  <li>Write a title and, if you like, a comment. Choose which parts to include.</li>
+  <li>Press <strong>Save report</strong> and choose where to save the file.</li>
+</ol>
+<p>The report is a single file that you can send by email or share in any other way. The reader opens it in a normal web browser and does not need the app. The filters and charts work there too.</p>
+
+<h3>Update the data</h3>
+<p>The app never updates by itself. At the top, press <strong>Refresh</strong> next to what you want to update.</p>
+<ul>
+  <li><strong>Reviews</strong> and <strong>Awards</strong> work straight away.</li>
+  <li><strong>Google ads</strong> needs Part 3 first.</li>
+  <li><strong>Meta ads</strong> needs Part 4 first.</li>
+</ul>
+<p>If an update fails, the app keeps the figures it already had.</p>
+
+<h2 id="google">Part 3: Update Google ads (optional)</h2>
+<p>The figures come from a public Google database. You read it with your own Google account. It is free, and you do not need to enter a payment card.</p>
+<h3>Step 1. Create a free project at Google</h3>
+<p>These steps are also in the app: press <strong>Connect</strong> next to Google ads.</p>
+<ol>
+  <li>Go to <a href="https://console.cloud.google.com/projectcreate">console.cloud.google.com/projectcreate</a> and log in with your Google account. The first time, choose your country and accept the terms.</li>
+  <li>Type any name, for example <strong>TV overview</strong>.</li>
+  <li>Google shows the <strong>Project ID</strong> just below the name. It looks like <code>tv-overview-123456</code> and is often different from the name. Write it down.</li>
+  <li>Press <strong>Create</strong>.</li>
+</ol>
+<p>If you need to find the ID again, open <a href="https://console.cloud.google.com/cloud-resource-manager">your project list</a> and look in the <strong>ID</strong> column.</p>
+<p>Do not add billing or a payment card to the project. Without one, Google cannot charge you anything.</p>
+
+<h3>Step 2. Install Google's login program</h3>
+<ol>
+  <li>Go to <a href="https://cloud.google.com/sdk/docs/install">cloud.google.com/sdk/docs/install</a>, choose <strong>Windows</strong> and download the <strong>Google Cloud CLI installer</strong>.</li>
+  <li>Open the file and follow the steps. Keep the choices that are already made, including <strong>Bundled Python</strong> and the suggested folder.</li>
+  <li>On the last page, untick the box that starts the Google Cloud CLI shell, and press <strong>Finish</strong>.</li>
+</ol>
+
+<h3>Step 3. Log in</h3>
+<ol>
+  <li>Press the <kbd>Windows</kbd> key, type <strong>Command Prompt</strong> and press <kbd>Enter</kbd>. A black window opens, where you type commands.</li>
+  <li>Type this and press <kbd>Enter</kbd>:
+<pre><code>gcloud auth login</code></pre></li>
+  <li>Your web browser opens. Log in with the same Google account as in step 1 and press <strong>Allow</strong>. Then close the black window.</li>
+</ol>
+
+<h3>Step 4. Connect the app</h3>
+<ol>
+  <li>Open Nordic TV Overview and press <strong>Connect</strong> next to Google ads.</li>
+  <li>Type your Project ID and press <strong>Save and refresh Google</strong>.</li>
+</ol>
+<p>From now on, just press <strong>Refresh</strong>. The free amount is enough for about ten updates a month.</p>
+
+<h2 id="meta">Part 4: Update Facebook and Instagram ads (optional)</h2>
+<p>Meta, the company behind Facebook and Instagram, only gives access to people whose identity it has confirmed. This can take a few days. These steps are also in the app: press <strong>Connect</strong> next to Meta ads.</p>
+<ol>
+  <li>Go to <a href="https://www.facebook.com/ads/library/api">facebook.com/ads/library/api</a>, log in with your own personal Facebook account and follow the steps to confirm your identity. Wait until Meta says you are approved.</li>
+  <li>Go to <a href="https://developers.facebook.com/apps">developers.facebook.com/apps</a> with the same account and create an app. Any name will do.</li>
+  <li>Go to the <a href="https://developers.facebook.com/tools/explorer">Graph API Explorer</a>. Choose your app, choose <strong>User Token</strong> and press <strong>Generate Access Token</strong>.</li>
+  <li>Copy the long code, called a token. Treat it like a password and do not send it to anyone.</li>
+  <li>In Nordic TV Overview, press <strong>Connect</strong> next to Meta ads, paste the token and press <strong>Save and refresh Meta</strong>.</li>
+</ol>
+<p>The token stops working after an hour or two. To make it last about two months, paste it into the <a href="https://developers.facebook.com/tools/debug/accesstoken">Access Token Debugger</a>, press <strong>Debug</strong> and then <strong>Extend Access Token</strong>, and use the new token in the app. When it stops working, make a new one and press <strong>Connect</strong> again.</p>
+
+<h2 id="help">If something goes wrong</h2>
+<details><summary>There is no "Run anyway" button, or Windows blocks the app completely</summary><p>Your PC is set to only allow signed apps. On a work computer, ask your IT department to allow the app. On your own computer, the setting is called <strong>Smart App Control</strong> and is under Windows Security &gt; App &amp; browser control. Turning it off makes the whole PC less protected, so talk to the person you got the app from first.</p></details>
+<details><summary>The Command Prompt says that "gcloud" is not recognized</summary><p>Close the window and open it again. If that does not help, restart the PC and try once more.</p></details>
+<details><summary>The app says "Could not get a Google Cloud login"</summary><p>Do Part 3, step 3 again. If that does not help, install Google's login program again and keep the suggested folder.</p></details>
+<details><summary>The app says something about "quota" for Google ads</summary><p>The free amount for this month is used up. Try again next month. The figures you have stay in the app.</p></details>
+<details><summary>The app says "Meta refused the request"</summary><p>Either Meta has not approved you yet, or the token has stopped working. Read the rest of the message, then make a new token as described in Part 4.</p></details>
+<details><summary>How do I install a newer version?</summary><p>Close the app and run the new installer. The data and settings you already have stay in the app.</p></details>
+<details><summary>How do I remove the app?</summary><p>If you also want to delete your data, first open the <strong>File</strong> menu in the app, choose <strong>Show Settings and Data Folder</strong>, close the app and delete that folder. Meta's token is stored there. Then go to Settings &gt; Apps &gt; Installed apps, find Nordic TV Overview, press the three dots and choose <strong>Uninstall</strong>.</p></details>
+<p>Still stuck? Take a picture of the message and send it to the person you got the app from.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+
+# Secrets and choices that belong to one computer
+.env
+config/local.json
+
+# Collected data. Press Refresh in the dashboard to fetch it.
+data/
+
+.vscode/

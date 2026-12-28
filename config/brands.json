@@ -1,0 +1,41 @@
+{
+  "countries": {
+    "SE": { "name": "Sweden" },
+    "NO": { "name": "Norway" },
+    "FI": { "name": "Finland" },
+    "DK": { "name": "Denmark" },
+    "IS": { "name": "Iceland" }
+  },
+  "windowMonths": 12,
+  "brands": [
+    {
+      "id": "samsung", "name": "Samsung", "domains": ["samsung.com"],
+      "googleAdvertisers": {"match":"samsung","exclude":"samsung (?:securities|sds)|serwis","excludeIds":["AR12279191429158273025","AR01086888212086915073"]},
+      "metaPageIds": [], "metaPageName": "\\bsamsung\\b",
+      "metaSearch": ["Samsung TV", "Samsung OLED", "Neo QLED"],
+      "models": "\\b(?:q[en]\\d{2})?(?:s(?:85|9[059])[d-h]|qn(?:7|8|9)\\d{1,2}[a-h]?|the (?:frame|serif|sero|terrace)|micro ?rgb)\\b"
+    },
+    {
+      "id": "lg", "name": "LG", "domains": ["lg.com"],
+      "googleAdvertisers": {"match":"^lg electronics|^lg전자|^엘지전자|^giir "},
+      "metaPageIds": [], "metaPageName": "^lg\\b",
+      "metaSearch": ["LG TV", "LG OLED", "LG QNED"],
+      "models": "\\b(?:oled ?(?:evo|\\d{2})\\w*|qned ?\\w*|nanocell|webos tv)\\b"
+    },
+    {
+      "id": "tcl", "name": "TCL", "domains": ["tcl.com"],
+      "googleAdvertisers": {"match":"(?:^|[^a-z])tcl(?:[^a-z]|$)"},
+      "adsNote": "Far too low: most TCL ads run through agencies that Google does not link to TCL.",
+      "metaPageIds": [], "metaPageName": "\\btcl\\b",
+      "metaSearch": ["TCL TV", "TCL Mini LED", "TCL QLED"],
+      "models": "\\b(?:\\d{2,3})?(?:x11[kl]|c[678]\\d?[5kl]s?|c[789]55|p[678]l|rm9l|nxtframe|qd-?mini ?led)\\b"
+    },
+    {
+      "id": "hisense", "name": "Hisense", "domains": ["hisense.com"],
+      "googleAdvertisers": {"match":"hisense"},
+      "metaPageIds": [], "metaPageName": "\\bhisense\\b",
+      "metaSearch": ["Hisense TV", "Hisense ULED", "Hisense Mini LED"],
+      "models": "\\b(?:\\d{2,3})?(?:u[6789][nqs]|ur[89]s?|a[67][nqs]|e7[nqs]|uled|canvastv|laser ?tv)\\b"
+    }
+  ]
+}

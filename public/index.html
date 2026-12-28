@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nordic TV competitor overview</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="hero"><div class="top">
+  <div>
+    <h1 id="title">Nordic TV competitor overview</h1>
+    <p class="sub">Samsung, LG, TCL and Hisense in Sweden, Norway, Finland, Denmark and Iceland</p>
+  </div>
+  <nav aria-label="Sections"><a href="#ads">Advertising</a><a href="#reviews">Reviews</a><a href="#awards">Awards</a><a href="#method">Method</a><button id="save-report" class="btn" type="button" hidden>Save report</button></nav>
+</div></header>
+<main>
+  <p id="report-note" class="note" hidden></p>
+  <ul id="freshness" class="freshness" aria-label="Data sources"></ul>
+  <p id="refresh-msg" class="small" role="status"></p>
+  <p id="error" class="notice" hidden></p>
+
+  <section id="ads" aria-labelledby="ads-h">
+    <h2 id="ads-h">Advertising</h2>
+    <p class="sub" id="ads-sub"></p>
+    <div class="filters">
+      <div class="seg" id="f-country" role="group" aria-label="Country"></div>
+      <div class="seg" id="f-channel" role="group" aria-label="Channel"></div>
+      <div class="seg" id="f-area" role="group" aria-label="Products"></div>
+    </div>
+    <div id="ads-body"></div>
+  </section>
+
+  <section id="reviews" aria-labelledby="rev-h">
+    <h2 id="rev-h">Tests and reviews</h2>
+    <p class="sub" id="rev-sub"></p>
+    <div class="filters">
+      <div class="seg" id="f-outlet" role="group" aria-label="Outlet"></div>
+      <div class="seg" id="f-brand" role="group" aria-label="Brand"></div>
+    </div>
+    <div id="rev-body"></div>
+  </section>
+
+  <section id="awards" aria-labelledby="aw-h">
+    <h2 id="aw-h">Awards</h2>
+    <p class="sub" id="aw-sub"></p>
+    <div id="aw-body" class="grid four"></div>
+  </section>
+
+  <section id="method" aria-labelledby="me-h">
+    <h2 id="me-h">How the spend estimate works</h2>
+    <div id="me-body"></div>
+  </section>
+</main>
+<dialog id="report-dialog" aria-labelledby="rd-h">
+  <form id="report-form" method="dialog">
+    <h2 id="rd-h">Save report</h2>
+    <p class="sub">One HTML file that anyone can open in a browser. Filters and tooltips work, and it starts with the filters you have chosen now.</p>
+    <label>Title <input type="text" id="rd-title" maxlength="120"></label>
+    <label>Comment for the reader (optional) <textarea id="rd-note" rows="4" maxlength="2000"></textarea></label>
+    <fieldset><legend>Include</legend>
+      <label><input type="checkbox" name="section" value="ads" checked> Advertising</label>
+      <label><input type="checkbox" name="section" value="reviews" checked> Tests and reviews</label>
+      <label><input type="checkbox" name="section" value="awards" checked> Awards</label>
+      <label><input type="checkbox" name="section" value="method" checked> How the spend estimate works</label>
+    </fieldset>
+    <p id="rd-msg" class="small" role="status"></p>
+    <div class="actions"><button class="btn" type="button" id="rd-cancel">Cancel</button><button class="btn main" type="submit">Save report</button></div>
+  </form>
+</dialog>
+<dialog id="google-dialog" aria-labelledby="gd-h">
+  <form id="google-form" method="dialog">
+    <h2 id="gd-h">Connect Google ads</h2>
+    <p class="sub">The figures come from Google's public ads database, read with your own Google account. It is free, and you do not need a payment card. You do these steps once.</p>
+    <details id="gd-help" class="steps">
+      <summary>How to get a project ID and log in</summary>
+      <h3>1. Create your project</h3>
+      <ol>
+        <li>Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener noreferrer">Google Cloud: New project</a> and log in with your Google account. The first time, choose your country and accept the terms.</li>
+        <li>Type any name, for example <b>TV overview</b>.</li>
+        <li>Google shows the <b>Project ID</b> just below the name. It looks like <code>tv-overview-123456</code> and is often different from the name. Copy it, then press <b>Create</b>.</li>
+      </ol>
+      <p>You do not need to add billing. Without it, Google cannot charge you anything.</p>
+      <p>Already have a project? Open <a href="https://console.cloud.google.com/cloud-resource-manager" target="_blank" rel="noopener noreferrer">your project list</a>. Use the text in the <b>ID</b> column, not the name or the number.</p>
+      <h3>2. Install Google's login program</h3>
+      <p data-os="win">Download the <b>Windows</b> installer from <a href="https://cloud.google.com/sdk/docs/install" target="_blank" rel="noopener noreferrer">Google Cloud CLI</a>. Open it and keep the choices that are already made.</p>
+      <ol data-os="mac">
+        <li>Download the <b>macOS</b> file from <a href="https://cloud.google.com/sdk/docs/install" target="_blank" rel="noopener noreferrer">Google Cloud CLI</a>. Choose <b>ARM64</b> for an Apple chip or <b>x86_64</b> for Intel. The Apple menu &gt; About This Mac shows which one you have.</li>
+        <li>Double-click the file and move the folder <b>google-cloud-sdk</b> to your Home folder.</li>
+        <li>Open <b>Terminal</b>, run this and answer <b>y</b> to the questions:<pre>~/google-cloud-sdk/install.sh</pre></li>
+      </ol>
+      <h3>3. Log in</h3>
+      <p><span data-os="win">Open <b>Command Prompt</b> from the Start menu</span><span data-os="mac">Close Terminal and open it again</span>, and run this:</p>
+      <pre>gcloud auth login</pre>
+      <p>Your browser opens. Choose the same Google account as in step 1 and press <b>Allow</b>.</p>
+      <h3>4. Finish here</h3>
+      <p>Type your project ID below and press <b>Save and refresh Google</b>.</p>
+    </details>
+    <label>Project ID <input type="text" id="gd-project" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tv-overview-123456" required></label>
+    <p id="gd-msg" class="small" role="status"></p>
+    <div class="actions"><button class="btn" type="button" id="gd-cancel">Cancel</button><button class="btn main" type="submit">Save and refresh Google</button></div>
+  </form>
+</dialog>
+<dialog id="meta-dialog" aria-labelledby="md-h">
+  <form id="meta-form" method="dialog">
+    <h2 id="md-h">Connect Meta</h2>
+    <p class="sub">Shows Facebook and Instagram ads from Meta's official Ad Library. It is free, but Meta must confirm your identity first, which can take a few days.</p>
+    <details id="md-help" class="steps">
+      <summary>How to get a token</summary>
+      <h3>1. Confirm your identity</h3>
+      <p>Open <a href="https://www.facebook.com/ads/library/api" target="_blank" rel="noopener noreferrer">Meta Ad Library API</a>, log in with your own personal Facebook account and follow the steps. Meta may ask for a photo of an ID document.</p>
+      <p><b>Wait until Meta says you are approved.</b> Until then, Meta refuses every token.</p>
+      <h3>2. Create a Meta app</h3>
+      <p>Meta calls this an app, but you do not have to build anything. It only gives you permission to ask for data.</p>
+      <ol>
+        <li>Open <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener noreferrer">Meta for Developers: Apps</a> with the same account. The first time, sign up as a developer.</li>
+        <li>Press <b>Create App</b> and follow the steps. Any name will do. If you are asked what the app is for, choose <b>Other</b>.</li>
+      </ol>
+      <h3>3. Create a token</h3>
+      <ol>
+        <li>Open the <a href="https://developers.facebook.com/tools/explorer" target="_blank" rel="noopener noreferrer">Graph API Explorer</a>.</li>
+        <li>Choose your app under <b>Meta App</b>, and <b>User Token</b> under <b>User or Page</b>.</li>
+        <li>Press <b>Generate Access Token</b>, approve, and copy the long code. It usually starts with <code>EAA</code>.</li>
+      </ol>
+      <h3>4. Make it last longer</h3>
+      <p>The token stops working after an hour or two. To get about two months, open the <a href="https://developers.facebook.com/tools/debug/accesstoken" target="_blank" rel="noopener noreferrer">Access Token Debugger</a>, paste the token, press <b>Debug</b> and then <b>Extend Access Token</b> at the bottom. Copy the new token.</p>
+      <h3>5. Finish here</h3>
+      <p>Paste the token below and press <b>Save and refresh Meta</b>. When it stops working, repeat steps 3 to 5.</p>
+      <p>Still refused after you are approved? In the Graph API Explorer, add the permission <code>ads_read</code> and generate a new token.</p>
+    </details>
+    <p class="small">Treat the token like a password. It is saved on this computer only and is never part of a report.</p>
+    <label>Meta user token <input type="password" id="md-token" autocomplete="off" required></label>
+    <p id="md-msg" class="small" role="status"></p>
+    <div class="actions"><button class="btn" type="button" id="md-cancel">Cancel</button><button class="btn main" type="submit">Save and refresh Meta</button></div>
+  </form>
+</dialog>
+<div id="tip" role="status" hidden></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

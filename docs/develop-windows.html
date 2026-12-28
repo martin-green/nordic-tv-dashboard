@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nordic TV Overview: developing on Windows 11</title>
+<style>
+:root { color-scheme: light dark; --page: #f9f9f9; --card: #fff; --ink: #191919; --soft: #666; --line: #ddd; --accent: #2370cd; --code: #eef1f5; }
+@media (prefers-color-scheme: dark) { :root { --page: #0b0b0b; --card: #191919; --ink: #efefef; --soft: #a5a5a5; --line: #383838; --accent: #6aabf1; --code: #272b31; } }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 40px 20px 80px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; } h2 { font-size: 23px; margin: 52px 0 6px; } h3 { font-size: 18px; margin: 30px 0 4px; }
+p { margin: 10px 0; } a { color: var(--accent); } .soft { color: var(--soft); }
+ol, ul { padding-left: 26px; } li { margin: 10px 0; }
+code { background: var(--code); border-radius: 5px; padding: 2px 6px; font: 15px/1.5 ui-monospace, Menlo, monospace; }
+pre { background: var(--code); border-radius: 8px; padding: 12px 14px; margin: 8px 0; overflow-x: auto; user-select: all; -webkit-user-select: all; } pre code { background: none; padding: 0; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 7px; font: inherit; font-size: 15px; background: var(--card); }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 20px; margin: 18px 0; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; margin: 10px 0; } summary { cursor: pointer; font-weight: 600; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; } th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+<h1>Developing on Windows 11</h1>
+<p class="soft">How to set up a PC, change the dashboard and make new installers. If you only want to use the dashboard, read the Windows guide instead.</p>
+<div class="box"><ul>
+  <li><a href="#tools">1. Install the tools</a></li><li><a href="#start">2. Get the project running</a></li><li><a href="#work">3. Make changes</a></li>
+  <li><a href="#data">4. Data, logins and secrets</a></li><li><a href="#ship">5. Make installers</a></li><li><a href="#help">Problems</a></li>
+</ul></div>
+
+<h2 id="tools">1. Install the tools</h2>
+<p>To only use the dashboard, you need none of this. The Windows installer has everything in it.</p>
+<table>
+  <tr><th>Tool</th><th>What it is for</th><th>Needed?</th></tr>
+  <tr><td><a href="https://nodejs.org/en/download">Node.js</a></td><td>Runs the dashboard and all scripts. Version 22.12 or newer.</td><td>Yes</td></tr>
+  <tr><td><a href="https://code.visualstudio.com/">Visual Studio Code</a></td><td>Editing the code. Any editor works.</td><td>Recommended</td></tr>
+  <tr><td><a href="https://git-scm.com/download/win">Git</a></td><td>Keeping a history of your changes.</td><td>Recommended</td></tr>
+  <tr><td><a href="https://cloud.google.com/sdk/docs/install">Google Cloud CLI</a></td><td>The login used to refresh Google ads.</td><td>Only for Google ads</td></tr>
+</table>
+<h3>Install Node.js</h3>
+<ol>
+  <li>Go to <a href="https://nodejs.org/en/download">nodejs.org/en/download</a>.</li>
+  <li>Choose the version marked <strong>LTS</strong>, for <strong>Windows</strong>, and press <strong>Windows Installer (.msi)</strong>.</li>
+  <li>Open the downloaded file. Press <strong>Next</strong> until you can press <strong>Install</strong>, and say <strong>Yes</strong> when Windows asks for permission. If there is a page about <strong>Tools for Native Modules</strong>, leave its box unticked.</li>
+  <li>Press the <kbd>Windows</kbd> key, type <strong>Command Prompt</strong> and press <kbd>Enter</kbd>. Type this and press <kbd>Enter</kbd>. It should show a version number:
+<pre><code>node --version</code></pre></li>
+</ol>
+<p>Install the other tools the same way: download them from the links in the table and keep the choices that are already made.</p>
+<details><summary>Faster, if you are used to typing commands</summary><p>Run these in Command Prompt, one at a time, then close it and open it again:</p>
+<pre><code>winget install -e --id OpenJS.NodeJS.LTS</code></pre>
+<pre><code>winget install -e --id Microsoft.VisualStudioCode</code></pre>
+<pre><code>winget install -e --id Git.Git</code></pre>
+<pre><code>winget install -e --id Google.CloudSDK</code></pre></details>
+
+<h2 id="start">2. Get the project running</h2>
+<ol>
+  <li>Unpack <strong>nordic-tv-dashboard-source.zip</strong>: right-click it, choose <strong>Extract All</strong> and pick a short location such as <code>C:\src</code>. Avoid folders synced by OneDrive, because the project gets tens of thousands of small files.</li>
+  <li>In Visual Studio Code, choose <strong>File &gt; Open Folder</strong> and open the folder that contains <code>package.json</code>.</li>
+  <li>Choose <strong>Terminal &gt; New Terminal</strong>. Press the small arrow next to <strong>+</strong> and choose <strong>Command Prompt</strong>. PowerShell often blocks <code>npm</code> on a new PC.</li>
+  <li>Download what the project needs. Do this once, and again if <code>package.json</code> gets new dependencies:
+<pre><code>npm install</code></pre></li>
+  <li>Start the dashboard and open <a href="http://localhost:4173">localhost:4173</a> in a browser:
+<pre><code>npm start</code></pre>
+  Stop it with <kbd>Ctrl</kbd> + <kbd>C</kbd>.</li>
+</ol>
+<table>
+  <tr><th>Command</th><th>What it does</th></tr>
+  <tr><td><code>npm start</code></td><td>Runs the dashboard in a browser. Best while developing.</td></tr>
+  <tr><td><code>npm run app</code></td><td>Runs it as a desktop app, without building an installer.</td></tr>
+  <tr><td><code>npm test</code></td><td>Runs all tests. They do not use the internet or your real data.</td></tr>
+  <tr><td><code>npm run refresh</code></td><td>Refreshes all data. Add <code>:google</code>, <code>:meta</code>, <code>:reviews</code> or <code>:awards</code> for one source.</td></tr>
+  <tr><td><code>npm run dist</code></td><td>Makes the Windows installer.</td></tr>
+</table>
+
+<h2 id="work">3. Make changes</h2>
+<p>Changes in <code>public</code> show when you reload the page. After changes in <code>server.mjs</code> or <code>scripts</code>, stop and start the dashboard. Run <code>npm test</code> before you share anything.</p>
+<table>
+  <tr><th>To change</th><th>Look in</th></tr>
+  <tr><td>Colours, fonts and spacing</td><td><code>public/style.css</code>, colours at the top</td></tr>
+  <tr><td>Charts, tables, filters and texts</td><td><code>public/app.js</code> and <code>public/index.html</code></td></tr>
+  <tr><td>Calculations</td><td><code>public/model.js</code></td></tr>
+  <tr><td>Standard prices behind the spend estimate</td><td><code>config/assumptions.json</code></td></tr>
+  <tr><td>Countries, brands and which advertiser accounts count</td><td><code>config/brands.json</code></td></tr>
+  <tr><td>Award pages, and awards added by hand</td><td><code>config/awards.json</code></td></tr>
+  <tr><td>How each source is collected</td><td><code>scripts/google-ads.mjs</code>, <code>meta-ads.mjs</code>, <code>reviews.mjs</code>, <code>awards.mjs</code></td></tr>
+  <tr><td>What a saved report contains</td><td><code>scripts/lib/report.mjs</code></td></tr>
+  <tr><td>The desktop window and menus</td><td><code>electron/main.mjs</code></td></tr>
+  <tr><td>The guides</td><td><code>docs</code></td></tr>
+</table>
+<p>To add a brand, add it to <code>config/brands.json</code> and give it a colour with the same name as its <code>id</code> in <code>public/style.css</code>, for both light and dark mode. Then refresh the data.</p>
+<p>Saved reports reuse <code>app.js</code>, <code>model.js</code> and <code>style.css</code>. After changing them, save a report and check that it opens.</p>
+<h3>Keep a history with Git</h3>
+<p>The project has no Git history yet. To start one, run these in the project folder:</p>
+<pre><code>git init
+git add .
+git commit -m "First version"</code></pre>
+<p>Git asks for your name and email the first time and shows the commands to set them. <code>.gitignore</code> already keeps <code>.env</code> and built files out.</p>
+
+<h2 id="data">4. Data, logins and secrets</h2>
+<ul>
+  <li><strong>The project and the installed app keep separate data.</strong> The project uses its own <code>data</code> and <code>config</code> folders and <code>.env</code>. Your project ID is in <code>config/local.json</code>. The installed app uses <code>%APPDATA%\Nordic TV Overview</code>.</li>
+  <li><strong>Google ads:</strong> run <code>gcloud auth login</code>, then press <strong>Connect</strong> in the dashboard and enter your Google Cloud project ID. Each refresh reads about 92 GB of the 1,000 GB that is free each month. Use a project without billing, so it cannot cost anything.</li>
+  <li><strong>Meta ads:</strong> press <strong>Connect</strong> and paste a user token. Meta must have confirmed your identity. The Windows guide explains how.</li>
+  <li><strong>Never share <code>.env</code>.</strong> It holds the Meta token. Do not zip the project folder by hand. Use <code>npm run zip:source</code>, which leaves out the token and your Google project.</li>
+</ul>
+
+<h2 id="ship">5. Make installers</h2>
+<ol>
+  <li>Refresh the data if the new version should start with fresh figures.</li>
+  <li>Raise <code>version</code> in <code>package.json</code>, for example from 1.0.0 to 1.1.0.</li>
+  <li>Run <code>npm test</code>.</li>
+  <li>Run <code>npm run dist</code>. The first time takes longer, because the build tools are downloaded.</li>
+  <li>Send <strong>Nordic TV Overview Installer.exe</strong> and <strong>Windows guide.html</strong> from the <code>dist</code> folder.</li>
+</ol>
+<table>
+  <tr><th>Command</th><th>Result in <code>dist</code></th></tr>
+  <tr><td><code>npm run dist</code></td><td>Installer for Windows, or a .dmg if you run it on a Mac</td></tr>
+  <tr><td><code>npm run zip:mac</code></td><td>Zip with a guide for a Mac user. Can be made on a PC</td></tr>
+  <tr><td><code>npm run zip:source</code></td><td>The source code, for another developer</td></tr>
+</table>
+<p><strong>Updates do not replace settings or data.</strong> If someone already has the app, a new version changes the program but keeps their files. New prices or brands in <code>config</code> only reach them if they delete the old file in their settings folder first.</p>
+<p>The installer is not signed, so Windows warns about it. To avoid that, you need a code signing certificate.</p>
+
+<h2 id="help">Problems</h2>
+<details><summary>"npm.ps1 cannot be loaded because running scripts is disabled"</summary><p>You are in PowerShell. Switch the terminal to Command Prompt, or write <code>npm.cmd</code> instead of <code>npm</code>.</p></details>
+<details><summary>"npm" or "node" is not recognized</summary><p>Close Visual Studio Code and Command Prompt completely and open them again. New tools are only found by windows opened afterwards.</p></details>
+<details><summary>"Port 4173 is in use"</summary><p>The dashboard is already running in another window. Stop it there with <kbd>Ctrl</kbd> + <kbd>C</kbd>, or use another port:</p><pre><code>set PORT=4180&amp;&amp; npm start</code></pre></details>
+<details><summary>Lines with "warn" during npm install</summary><p>These can be ignored. Lines with <code>npm error</code> cannot.</p></details>
+<details><summary>The installer cannot be built because a file is in use</summary><p>Close the dashboard app and try again. Antivirus programs can also hold on to new files for a moment.</p></details>
+</main>
+</body>
+</html>

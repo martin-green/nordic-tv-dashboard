@@ -1,0 +1,30 @@
+{
+  "currency": "USD",
+  "note": "Low and high bounds. Spend is not published by Google or Meta for commercial ads, so these turn published volume into an indicative range. Replace them with your own media-buying figures.",
+  "search": {
+    "ctrPct": { "SE": [3.8, 6.6], "NO": [3.8, 6.6], "FI": [3.8, 6.6], "DK": [3.8, 6.6], "IS": [3.8, 6.6] },
+    "cpc": { "SE": [1.16, 2.5], "NO": [1.16, 2.5], "FI": [1.16, 2.5], "DK": [1.16, 2.5], "IS": [1.16, 2.5] }
+  },
+  "youtube": {
+    "cpm": { "SE": [5, 19], "NO": [5, 19], "FI": [5, 19], "DK": [5, 19], "IS": [5, 19] }
+  },
+  "other": {
+    "cpm": { "SE": [2, 5], "NO": [2, 5], "FI": [2, 5], "DK": [2, 5], "IS": [2, 5] }
+  },
+  "meta": {
+    "frequency": { "SE": [1.5, 3], "NO": [1.5, 3], "FI": [1.5, 3], "DK": [1.5, 3], "IS": [1.5, 3] },
+    "cpm": { "SE": [10.1, 16.9], "NO": [8.3, 13.9], "FI": [8.3, 20], "DK": [12, 20], "IS": [8.3, 20] }
+  },
+  "sources": [
+    { "applies": "Search CTR and CPC, all countries", "basis": "Global retail and electronics benchmarks. No Nordic figure was found.", "url": "https://www.digitalapplied.com/blog/google-ads-benchmarks-2026-cpc-ctr-cvr-industry" },
+    { "applies": "Search CPC upper bound", "basis": "Global phone and tech retail range, $1.20 to $2.50.", "url": "https://www.webtonic.io/blog/phone-tech-retail-google-ads-statistics" },
+    { "applies": "Search CTR upper bound", "basis": "Cross-industry average of 6.64%.", "url": "https://www.searchenginejournal.com/what-are-good-google-ads-benchmarks/546995/" },
+    { "applies": "YouTube CPM, all countries", "basis": "General 2026 range of $5 to $19. No Nordic figure was found.", "url": "https://blog.mean.ceo/paid-social-cpm-statistics-by-platform/" },
+    { "applies": "Other Google CPM, all countries", "basis": "General Google Display range of $2 to $5. No Nordic figure was found.", "url": "https://owlclaw.com/benchmarks/display-ads-benchmarks" },
+    { "applies": "Meta CPM, Sweden", "basis": "Average about $13.5, widened by 25% each way.", "url": "https://www.superads.ai/facebook-ads-costs/cpm-cost-per-mille/sweden" },
+    { "applies": "Meta CPM, Norway", "basis": "Median about $11.1, widened by 25% each way.", "url": "https://www.superads.ai/facebook-ads-costs/cpm-cost-per-mille/norway" },
+    { "applies": "Meta CPM, Denmark", "basis": "Median about $16.0, widened by 25% each way.", "url": "https://www.superads.ai/facebook-ads-costs/cpm-cost-per-mille/denmark" },
+    { "applies": "Meta CPM, Finland and Iceland", "basis": "No figure found. Uses the full span of the other three countries.", "url": null },
+    { "applies": "Meta frequency", "basis": "Placeholder of 1.5 to 3 views per person. Not sourced.", "url": null }
+  ]
+}

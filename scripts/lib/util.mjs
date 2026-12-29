@@ -2,13 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
+import { request as plainRequest } from '../../public/collect/common.js';
+
+export { sleep, monthsAgo, ymd } from '../../public/collect/common.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // Settings and data live next to the code, except in the installed app, where that folder is read-only.
 export const HOME = process.env.TV_DASHBOARD_HOME || ROOT;
 export const DATA = path.join(HOME, 'data');
 export const UA = 'Mozilla/5.0 (compatible; tv-dashboard/1.0)';
-export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export const readJson = (file, fallback) => {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
@@ -60,26 +62,7 @@ export async function pool(items, size, fn) {
   return out;
 }
 
-// Retries temporary failures only. A 403 or a lasting 429 is a refusal, so we stop there.
-export async function request(url, opts = {}, { tries = 4, timeout = 30000, retry429 = true } = {}) {
-  for (let i = 1; ; i++) {
-    let res, err;
-    try {
-      res = await fetch(url, { ...opts, headers: { 'user-agent': UA, ...opts.headers }, signal: AbortSignal.timeout(timeout) });
-    } catch (e) { err = e; }
-    if (res?.ok) return res;
-    const temporary = err || (retry429 && res.status === 429) || res.status >= 500;
-    if (!temporary || i >= tries) {
-      const where = new URL(url);
-      const e = new Error(err ? `${where.host}: ${err.message}` : `${where.host}${where.pathname}: HTTP ${res.status}`);
-      e.status = res?.status;
-      e.body = res ? await res.text().catch(() => '') : '';
-      throw e;
-    }
-    const wait = Number(res?.headers.get('retry-after')) * 1000 || 1500 * 2 ** (i - 1);
-    await sleep(Math.min(wait, 60000));
-  }
-}
+export const request = (url, opts = {}, limits) => plainRequest(url, { ...opts, headers: { 'user-agent': UA, ...opts.headers } }, limits);
 
 const robots = new Map();
 export function robotsAllows(txt, pathname) {
@@ -124,5 +107,3 @@ export const pageText = (html) => decode(html
 
 export const brandOf = (text, brands) => brands.find((b) => new RegExp(`\\b${b.name}\\b`, 'i').test(text));
 export const isMain = (meta) => process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(meta.url);
-export const monthsAgo = (n, from = new Date()) => { const d = new Date(from); d.setUTCMonth(d.getUTCMonth() - n); return d; };
-export const ymd = (d) => Number(d.toISOString().slice(0, 10).replaceAll('-', ''));

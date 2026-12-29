@@ -56,11 +56,18 @@ test('a report is one safe file without private details', async () => {
 });
 
 test('the public site has no private details and says what it is', async () => {
-  const { bundle, siteHtml } = await import('../scripts/lib/report.mjs');
-  const html = siteHtml({ ...bundle(), googleProject: 'my-private-project' });
-  for (const bad of [SECRET, 'my-private-project', 'excludeIds', '<script>alert', 'src="/', 'href="/', '<dialog']) assert.ok(!html.includes(bad), bad);
+  const { bundle, siteFiles } = await import('../scripts/lib/report.mjs');
+  const files = siteFiles({ ...bundle(), googleProject: 'my-private-project' }), html = files['index.html'];
+  for (const [name, text] of Object.entries(files)) for (const bad of [SECRET, 'my-private-project', 'META_ACCESS_TOKEN']) assert.ok(!text.includes(bad), `${name}: ${bad}`);
+  for (const bad of ['excludeIds', '<script>alert', 'src="/', 'href="/', '<dialog']) assert.ok(!html.includes(bad), bad);
   const { report } = JSON.parse(html.match(/id="report-data">([\s\S]*?)<\/script>/)[1]);
   assert.ok(report.site && report.note.includes('not affiliated'));
+  // The setup page handles keys, so it may only talk to Google and Meta, and every file it loads must be there.
+  const setup = files['setup.html'];
+  assert.match(setup, /connect-src https:\/\/bigquery\.googleapis\.com https:\/\/graph\.facebook\.com;/);
+  assert.equal(JSON.parse(setup.match(/id="setup-config">([\s\S]*?)<\/script>/)[1]).config.brands.length, 4);
+  for (const [, f] of setup.matchAll(/(?:src|href)="([\w/]+\.(?:js|css|html))"/g)) assert.ok(files[f], f);
+  for (const [name, text] of Object.entries(files)) if (name.endsWith('.js')) for (const [, f] of text.matchAll(/^import .* from '\.\/([\w/]+\.js)';/gm)) assert.ok(files[name.includes('/') ? `collect/${f}` : f], `${name}: ${f}`);
   assert.ok(!(await ask('POST', '/api/report', { site: true })).text.includes('"site":true'));
 });
 

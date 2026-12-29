@@ -1,29 +1,33 @@
-/* Look based on Samsung's published colours: Samsung Blue #1428A0 with black and white. Charts use a lighter
-   step of the blue, because the original is too dark to tell apart from the other brands' colours.
-   Samsung's fonts are licensed, so they are used only where they are already installed. */
+/* Look: a blue gradient from #284578 to #d7e9fe. The page starts dark at the top and fades to pale blue, or to navy in
+   the dark theme. theme.js sets data-theme. Samsung's fonts are licensed, so they are used only where already installed. */
 :root {
   color-scheme: light;
-  --blue: #1428a0; --page: #fff; --surface: #f7f7f7; --raised: #fff; --ink: #000; --ink-2: #555; --grid: #e2e2e2; --axis: #b8b8b8; --ring: transparent; --edge: #000;
-  --samsung: #2a41d0; --lg: #f47230; --tcl: #00b894; --hisense: #f2a600; --accent: #1428a0; --wash: #e6e6e6; --heat: 20,40,160; --good: #0a8a1f; --bad: #d32f2f;
+  --page: #d7e9fe; --surface: #fff; --raised: #fff; --ink: #10233f; --ink-2: #435674; --grid: #dbe6f3; --axis: #a3b8d3; --edge: #3a6097;
+  --hero: linear-gradient(#284578, #3a6097); --fade: linear-gradient(#3a6097, #466ea6 14%, #5a80b4 28%, #84a5d1 48%, #b0cbeb 68%, #c1d8f4 82%, #d7e9fe);
+  --samsung: #2a41d0; --lg: #f47230; --tcl: #00b894; --hisense: #f2a600; --accent: #284578; --on-accent: #fff; --wash: #d7e9fe; --heat: 70,110,166; --good: #0a8a1f; --bad: #c62828;
   --head: "Samsung Sharp Sans", "SamsungSharpSans", "SamsungOne", system-ui, -apple-system, "Segoe UI", sans-serif;
   --text: "SamsungOne", "Samsung One", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --page: #000; --surface: #1c1c1c; --raised: #2a2a2a; --ink: #fff; --ink-2: #b0b0b0; --grid: #353535; --axis: #5a5a5a; --edge: #fff;
-    --samsung: #4f74ff; --lg: #e76624; --tcl: #00a888; --hisense: #d28e05; --accent: #9db0ff; --wash: #333; --heat: 79,116,255; --good: #35c04a; --bad: #ff6b6b;
-  }
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --page: #0c1729; --surface: #15253f; --raised: #1b2f4f; --ink: #eef5ff; --ink-2: #a9bfdc; --grid: #2a3f60; --axis: #4a6591; --edge: #6e92c2;
+  --hero: linear-gradient(#3a6097, #284578); --fade: linear-gradient(#284578, #1c325a 45%, #0c1729);
+  --samsung: #4f74ff; --lg: #e76624; --tcl: #00a888; --hisense: #d28e05; --accent: #b0cbeb; --on-accent: #0c1729; --wash: #27416b; --heat: 110,146,194; --good: #35c04a; --bad: #ff7b7b;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 16px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 var(--text); }
 .top, main { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-.hero { background: var(--blue); color: #fff; }
+.hero { position: relative; background: var(--hero); color: #fff; }
+/* The fade continues behind the first panel and headings. */
+.hero::after { content: ""; position: absolute; inset: 100% 0 auto; height: 240px; background: var(--fade); }
+main { position: relative; }
+.panel { background: var(--surface); border-radius: 20px; padding: 18px 26px; }
 .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px 40px; padding-block: 52px 44px; }
-.hero .sub { color: #d7dcf5; font-size: 16px; margin-top: 10px; } .hero nav a { color: #fff; font-weight: 600; } .hero :focus-visible { outline-color: #fff; }
-.hero .btn { background: #fff; border-color: #fff; color: #000; font-size: 14px; padding: 8px 20px; } .hero .btn:hover { background: #e4e7f6; }
+.hero .sub { color: #d7e9fe; font-size: 16px; margin-top: 10px; } .hero nav a { color: #fff; font-weight: 600; } .hero :focus-visible { outline-color: #fff; }
+.hero .btn { background: #fff; border-color: #fff; color: #284578; font-size: 14px; padding: 8px 20px; } .hero .btn:hover { background: #d7e9fe; }
+#theme { background: none; border-color: #b0cbeb; color: #fff; padding-inline: 16px; } #theme:hover { background: rgba(255,255,255,.16); }
 h1, h2, h3, .big { font-family: var(--head); }
 h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.12; margin: 0; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
 h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.2; margin: 0; font-weight: 700; letter-spacing: -.015em; }
@@ -32,10 +36,10 @@ h3 { font-size: 18px; line-height: 1.3; margin: 0; font-weight: 700; }
 nav { display: flex; gap: 20px; }
 a { color: var(--accent); text-underline-offset: 3px; }
 nav a { text-decoration: none; } nav a:hover { text-decoration: underline; }
-section { margin: 72px 0; } #ads { margin-top: 32px; }
+section { margin: 72px 0; } #ads { margin-top: 36px; }
 section > .sub { margin-top: 10px; }
 input { accent-color: var(--accent); }
-.freshness { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 18px 0; margin: 0; border-bottom: 1px solid var(--grid); font-size: 13px; color: var(--ink-2); }
+.freshness { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 0; margin: 0; font-size: 13px; color: var(--ink-2); }
 .freshness b { color: var(--ink); font-weight: 600; }
 .freshness .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; background: var(--axis); }
 .freshness .ok .dot { background: var(--good); } .freshness .failed .dot { background: var(--bad); }
@@ -44,7 +48,7 @@ input { accent-color: var(--accent); }
 .seg { display: inline-flex; flex-wrap: wrap; border-radius: 22px; background: var(--surface); padding: 4px; }
 .seg button { border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 14px; padding: 6px 15px; border-radius: 18px; cursor: pointer; }
 .seg button:hover { color: var(--ink); } .seg button:disabled { opacity: .5; cursor: not-allowed; }
-.seg button[aria-pressed=true] { background: var(--ink); color: var(--page); font-weight: 600; }
+.seg button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .grid { display: grid; gap: 16px; } .four { grid-template-columns: repeat(4, minmax(0, 1fr)); } .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #aw-body { margin-top: 16px; }
@@ -89,17 +93,19 @@ nav { flex-wrap: wrap; }
 [hidden] { display: none !important; }
 nav { align-items: center; }
 .freshness { align-items: center; } .freshness .btn { margin-left: 8px; padding: 2px 11px; font-size: 12px; } .freshness .btn:first-child { margin-left: 0; } .btn:disabled { opacity: .5; cursor: default; }
-#refresh-msg { margin: 8px 0 0; min-height: 1.5em; overflow-wrap: anywhere; }
-.note { white-space: pre-wrap; max-width: 78ch; margin: 20px 0 0; }
+#refresh-msg { margin: 8px 0 0; overflow-wrap: anywhere; } #refresh-msg:empty { display: none; }
+.note { white-space: pre-wrap; max-width: 78ch; margin: 0 0 12px; }
 dialog { width: min(520px, calc(100vw - 32px)); border: 0; border-radius: 24px; background: var(--raised); color: var(--ink); padding: 28px 30px; }
 dialog::backdrop { background: rgba(0,0,0,.4); }
-dialog form { display: grid; gap: 14px; } dialog label { display: grid; gap: 4px; font-size: 14px; }
-dialog input[type=text], dialog input[type=password], dialog textarea { font: inherit; width: 100%; padding: 6px 8px; border: 1px solid var(--axis); border-radius: 10px; background: var(--page); color: var(--ink); resize: vertical; }
+dialog form, .setup form { display: grid; gap: 14px; } dialog label, .setup label { display: grid; gap: 4px; font-size: 14px; }
+dialog input[type=text], dialog input[type=password], dialog textarea, .setup input[type=text], .setup input[type=password] { font: inherit; width: 100%; padding: 6px 8px; border: 1px solid var(--axis); border-radius: 10px; background: var(--raised); color: var(--ink); resize: vertical; }
 dialog fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; } dialog fieldset label { display: flex; gap: 8px; align-items: center; } dialog legend { font-size: 14px; padding: 0 0 6px; }
-.actions { display: flex; justify-content: flex-end; gap: 8px; } .actions .btn { font-size: 14px; padding: 8px 20px; } .btn.main { background: var(--ink); border-color: var(--ink); color: var(--page); } .btn.main:hover { opacity: .85; }
-@media print { nav, .filters, .btn, #refresh-msg { display: none !important; } .card { break-inside: avoid; } }
+.actions { display: flex; justify-content: flex-end; gap: 8px; } .actions .btn { font-size: 14px; padding: 8px 20px; } .btn.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } .btn.main:hover { opacity: .85; }
+@media print { .hero { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .hero::after { display: none; } nav, .filters, .btn, #refresh-msg { display: none !important; } .card { break-inside: avoid; } }
 .freshness .lead { color: var(--ink); font-weight: 700; }
 dialog { max-height: calc(100dvh - 32px); overflow-y: auto; }
-.steps { background: var(--surface); border-radius: 14px; padding: 12px 18px; font-size: 14px; } .steps summary { font-weight: 600; cursor: pointer; }
+.steps { background: color-mix(in srgb, var(--wash) 45%, var(--raised)); border-radius: 14px; padding: 12px 18px; font-size: 14px; } .steps summary { font-weight: 600; cursor: pointer; }
 .steps h3 { font-size: 15px; margin: 18px 0 4px; } .steps p { margin: 6px 0; } .steps ol { margin: 6px 0; padding-left: 20px; } .steps li { margin: 5px 0; }
 .steps code, .steps pre { font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; background: var(--wash); border-radius: 6px; padding: 1px 6px; } .steps pre { padding: 8px 12px; margin: 8px 0; overflow-x: auto; user-select: all; -webkit-user-select: all; }
+.setup { margin-top: 36px; align-items: start; } .setup form { margin-top: 18px; } .setup h2 { font-size: 24px; } .setup .steps { margin-top: 16px; }
+.setup label.check { display: flex; gap: 8px; align-items: center; } .msg { margin: 0; overflow-wrap: anywhere; } .msg:empty { display: none; } .panel > .small { margin: 10px 0 0; }

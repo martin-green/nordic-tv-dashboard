@@ -4,12 +4,13 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { classify } from '../scripts/lib/classify.mjs';
+import { classify } from '../public/collect/classify.js';
 import { NotConfigured, robotsAllows, config, pageText } from '../scripts/lib/util.mjs';
-import { brandFor, build, split, explain as explainGoogle } from '../scripts/google-ads.mjs';
+import { brandFor, build, split, explain as explainGoogle } from '../public/collect/google.js';
 import { parseReview } from '../scripts/reviews.mjs';
 import { pairs } from '../scripts/awards.mjs';
-import { run as meta, explain } from '../scripts/meta-ads.mjs';
+import { run as meta } from '../scripts/meta-ads.mjs';
+import { explain } from '../public/collect/meta.js';
 
 const models = Object.fromEntries(config().brands.map((b) => [b.id, b.models]));
 const tv = (text, url, brand = 'samsung') => classify({ text, url, models: models[brand] }).tv;

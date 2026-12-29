@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nordic TV competitor overview</title>
 <link rel="icon" href="data:,">
+<script src="/theme.js"></script>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -13,12 +14,14 @@
     <h1 id="title">Nordic TV competitor overview</h1>
     <p class="sub">Samsung, LG, TCL and Hisense in Sweden, Norway, Finland, Denmark and Iceland</p>
   </div>
-  <nav aria-label="Sections"><a href="#ads">Advertising</a><a href="#reviews">Reviews</a><a href="#awards">Awards</a><a href="#method">Method</a><button id="save-report" class="btn" type="button" hidden>Save report</button></nav>
+  <nav aria-label="Sections"><a href="#ads">Advertising</a><a href="#reviews">Reviews</a><a href="#awards">Awards</a><a href="#method">Method</a><a id="own-link" href="setup.html" hidden>Collect your own</a><button id="theme" class="btn" type="button">Theme</button><button id="save-report" class="btn" type="button" hidden>Save report</button></nav>
 </div></header>
 <main>
+  <div class="panel">
   <p id="report-note" class="note" hidden></p>
   <ul id="freshness" class="freshness" aria-label="Data sources"></ul>
   <p id="refresh-msg" class="small" role="status"></p>
+  </div>
   <p id="error" class="notice" hidden></p>
 
   <section id="ads" aria-labelledby="ads-h">

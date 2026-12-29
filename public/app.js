@@ -1,3 +1,4 @@
+import { loadOwn } from './store.js';
 import { CHANNELS, adKey, flatten, spend, summarise, months, activeByMonth, localDay, reviewSummary } from './model.js';
 
 const $ = (id) => document.getElementById(id);
@@ -153,7 +154,7 @@ function renderAds() {
 
   const count = (b, cc) => new Set(chosen.filter((r) => r.brand === b.id && r.country === cc).map(adKey)).size;
   const cells = BRANDS.map((b) => countries.map(([cc]) => count(b, cc))), top = Math.max(1, ...cells.flat());
-  const heat = card('Ads by country', 'One ad can run in several countries. Darker means more ads.', h('div', { class: 'scroll' }, h('table', { class: 'heat' },
+  const heat = card('Ads by country', 'One ad can run in several countries. A stronger blue means more ads.', h('div', { class: 'scroll' }, h('table', { class: 'heat' },
     h('thead', {}, h('tr', {}, h('th', {}, ''), countries.map(([, c]) => h('th', { scope: 'col' }, c.name)))),
     h('tbody', {}, BRANDS.map((b, i) => h('tr', {}, h('th', { scope: 'row' }, brandTag(b)), countries.map(([cc, c], j) => {
       const n = cells[i][j];
@@ -243,7 +244,7 @@ function renderFreshness() {
     const at = D[k]?.fetchedAt, st = D.status[k]?.state;
     if (REPORT && !at) return null;
     const cls = st === 'failed' && !REPORT ? 'failed' : at ? 'ok' : 'none';
-    const text = running.includes(k) ? 'refreshing…' : cls === 'failed' ? `last refresh failed${at ? `, showing ${isoDay(localDay(at))}` : ''}` : at ? `${REPORT ? '' : 'updated '}${isoDay(localDay(at))}` : k === 'meta' ? 'not connected' : 'no data yet';
+    const text = running.includes(k) ? 'refreshing…' : cls === 'failed' ? `last refresh failed${at ? `, showing ${isoDay(localDay(at))}` : ''}` : at ? `${REPORT ? '' : 'updated '}${isoDay(localDay(at))}${D.own?.[k] ? ', your own' : ''}` : k === 'meta' ? 'not connected' : 'no data yet';
     return h('li', { class: cls, title: D.status[k]?.message || null }, h('span', { class: 'dot' }), h('b', {}, name), ` ${text}`, button([k], 'Refresh', `Refresh ${name}`),
       !REPORT && CONNECT[k] && h('button', { class: 'btn', type: 'button', disabled: running.length > 0, 'aria-label': `Connect ${name}`, onclick: () => openConnect(k) }, 'Connect'));
   }).filter(Boolean), REPORT ? h('li', {}, `${SITE ? 'Site updated' : 'Report created'} ${isoDay(localDay(REPORT.createdAt))}`) : h('li', {}, button(Object.keys(NAMES), 'Refresh all', 'Refresh all sources')));
@@ -322,7 +323,8 @@ function setUpConnectDialogs() {
 }
 
 async function load() {
-  D = REPORT ? EMBEDDED : await (await api('/api/data')).json();
+  D = SITE ? { ...EMBEDDED, own: await loadOwn() } : REPORT ? EMBEDDED : await (await api('/api/data')).json();
+  if (SITE) Object.assign(D, D.own);
   A = structuredClone(D.assumptions);
   // A report keeps the figures it was made with.
   if (REMEMBER) try { Object.assign(A, JSON.parse(localStorage.getItem(STORE)) || {}); } catch { /* nothing usable is saved */ }
@@ -340,6 +342,7 @@ async function load() {
 }
 
 try {
+  $('own-link').hidden = !SITE;
   if (REPORT) {
     Object.assign(state, REPORT.state);
     if (REPORT.title) { $('title').textContent = REPORT.title; document.title = REPORT.title; }

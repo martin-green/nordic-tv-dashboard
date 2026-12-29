@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://bigquery.googleapis.com https://graph.facebook.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collect your own figures</title>
+<link rel="icon" href="data:,">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero"><div class="top">
+  <div>
+    <h1>Collect your own figures</h1>
+    <p class="sub">Use your own access to Google and Meta to get fresh advertising figures.</p>
+  </div>
+  <nav aria-label="Pages"><a href="index.html">Back to the overview</a><button id="theme" class="btn" type="button">Theme</button></nav>
+</div></header>
+<main>
+  <div class="panel">
+    <ul id="own" class="freshness" aria-label="Figures in use"></ul>
+    <p class="small">Everything runs in this browser. Your keys go only to Google and Meta, and the figures you collect are only visible to you, on this device.</p>
+  </div>
+
+  <section class="grid two setup">
+    <div class="card">
+      <h2>Google ads</h2>
+      <p class="sub">From Google's public ads database, read with your own Google account. It is free, and you do not need a payment card. The setup takes about 10 minutes, once.</p>
+      <details class="steps" id="g-help">
+        <summary>How to get the two IDs</summary>
+        <h3>1. Create your project</h3>
+        <ol>
+          <li>Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener noreferrer">Google Cloud: New project</a> and log in. The first time, choose your country and accept the terms.</li>
+          <li>Type any name, for example <b>TV overview</b>. Copy the <b>Project ID</b> shown just below it, then press <b>Create</b>. It looks like <code>tv-overview-123456</code>.</li>
+        </ol>
+        <p>Do not add billing. Without it, Google cannot charge you anything.</p>
+        <h3>2. Allow yourself to log in</h3>
+        <ol>
+          <li>Open <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener noreferrer">Google Auth Platform</a>, check that your new project is chosen at the top, and press <b>Get started</b>.</li>
+          <li>Type any app name and your own email address. Choose <b>External</b> as the audience, and finish.</li>
+          <li>Open <a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener noreferrer">Audience</a> and add your own Google address under <b>Test users</b>.</li>
+        </ol>
+        <h3>3. Create a client ID</h3>
+        <ol>
+          <li>Open <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">Clients</a>, press <b>Create client</b> and choose <b>Web application</b>.</li>
+          <li>Under <b>Authorized redirect URIs</b>, add exactly this address:<pre id="g-redirect"></pre></li>
+          <li>Press <b>Create</b> and copy the <b>Client ID</b>. It ends with <code>.apps.googleusercontent.com</code>. You do not need the client secret, so never paste it here.</li>
+        </ol>
+        <h3>4. Finish here</h3>
+        <p>Fill in both IDs below and press the button. Google says that it has not verified the app. That is expected, because it is the one you just made. Press <b>Continue</b> and allow access to BigQuery.</p>
+        <p>If Google says <code>redirect_uri_mismatch</code>, the address in step 3 is not exactly the same. A change there can take a few minutes to work.</p>
+      </details>
+      <form id="g-form">
+        <label>Project ID <input type="text" id="g-project" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tv-overview-123456" required></label>
+        <label>Client ID <input type="text" id="g-client" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1234567890-abc.apps.googleusercontent.com" required></label>
+        <p class="small">Both IDs are saved in this browser. They are not secret. The login itself is never saved and ends after an hour. Each collection uses about a tenth of what Google gives you free each month.</p>
+        <p id="g-msg" class="small msg" role="status"></p>
+        <div class="actions"><button class="btn main" type="submit">Log in with Google and collect</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Meta ads</h2>
+      <p class="sub">Facebook and Instagram ads for TVs, from Meta's official Ad Library. It is free, but Meta must confirm your identity first, which can take a few weeks.</p>
+      <details class="steps" id="m-help">
+        <summary>How to get a token</summary>
+        <h3>1. Confirm your identity</h3>
+        <p>Open <a href="https://www.facebook.com/ID" target="_blank" rel="noopener noreferrer">facebook.com/ID</a> with your own personal Facebook account and follow the steps. When you are approved, finish any steps shown at <a href="https://www.facebook.com/ads/library/api" target="_blank" rel="noopener noreferrer">Meta Ad Library API</a>. Until then, Meta refuses every token.</p>
+        <h3>2. Create a Meta app</h3>
+        <p>Open <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener noreferrer">Meta for Developers: Apps</a> with the same account and press <b>Create App</b>. Any name will do. You do not have to publish it or send it for review.</p>
+        <h3>3. Create a token</h3>
+        <ol>
+          <li>Open the <a href="https://developers.facebook.com/tools/explorer" target="_blank" rel="noopener noreferrer">Graph API Explorer</a>. Choose your app, and <b>User Token</b>.</li>
+          <li>Add only the permission <code>ads_read</code>. A token with more permissions could be used to change your ads and pages.</li>
+          <li>Press <b>Generate Access Token</b>, approve, and copy the long code. It works for an hour or two.</li>
+        </ol>
+      </details>
+      <form id="m-form">
+        <label>Meta user token <input type="password" id="m-token" autocomplete="off" required></label>
+        <label class="check"><input type="checkbox" id="m-remember"> Remember the token in this browser. Only do this on your own computer.</label>
+        <p id="m-msg" class="small msg" role="status"></p>
+        <div class="actions"><button class="btn main" type="submit">Collect Meta ads</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Reviews and awards</h2>
+      <p class="sub">These cannot be collected here, because the test sites do not let other web pages read them. You see the published ones.</p>
+    </div>
+
+    <div class="card">
+      <h2>Start over</h2>
+      <p class="sub">Deletes the figures you have collected here and your saved IDs and token. The overview then shows the published figures again. To also end the access itself, remove the app in your Google and Facebook account settings.</p>
+      <p id="x-msg" class="small msg" role="status"></p>
+      <div class="actions"><button class="btn" type="button" id="clear">Delete my figures and keys</button></div>
+    </div>
+  </section>
+</main>
+<script type="application/json" id="setup-config">{}</script>
+<script type="module" src="setup.js"></script>
+</body>
+</html>

@@ -31,26 +31,36 @@ export function reportData(all, options = {}) {
   };
 }
 
-// The public site is the same page in a neutral look, so that nobody takes it for a page from Samsung.
-const SITE_NOTE = 'An independent overview. It is not affiliated with, or approved by, Samsung, LG, TCL, Hisense, Google or Meta. Every spend figure is an estimate.';
-const SITE_STYLE = `:root { --blue: #26323c; --accent: #2b5c74; --heat: 70,95,115; --head: system-ui, -apple-system, "Segoe UI", sans-serif; --text: var(--head); }
-.hero .sub { color: #d5dce1; } .hero .btn:hover { background: #e3e8eb; }
-@media (prefers-color-scheme: dark) { :root { --accent: #9cc4d8; --heat: 130,160,182; } }
-`;
+// Git can give files Windows line endings, so they are made the same first.
+const read = (f) => fs.readFileSync(path.join(ROOT, 'public', f), 'utf8').replaceAll('\r\n', '\n');
+const swap = (s, from, to) => { if (s.split(from).length !== 2) throw new Error(`Page template: expected one "${from}"`); return s.replace(from, () => to); };
+// "<" is escaped so that no text in the data can end the script tag.
+const embed = (v) => JSON.stringify(v).replaceAll('<', '\\u003c');
 
-export function siteHtml(all) { return reportHtml(all, { note: SITE_NOTE }, { site: true }); }
+const SITE_NOTE = 'An independent overview. It is not affiliated with, or approved by, Samsung, LG, TCL, Hisense, Google or Meta. Every spend figure is an estimate.';
+// Samsung's own fonts are left out, so that nobody takes the site for a page from Samsung.
+const SITE_STYLE = ':root { --head: system-ui, -apple-system, "Segoe UI", sans-serif; --text: var(--head); }\n';
+
+// Every file of the public site, by name.
+export function siteFiles(all) {
+  const google = settings('google');
+  const setup = { config: all.config, google: { maxGB: google.maxGB, electronicsTopics: google.electronicsTopics } };
+  return {
+    'index.html': reportHtml(all, { note: SITE_NOTE }, { site: true }),
+    'setup.html': swap(read('setup.html'), 'id="setup-config">{}<', `id="setup-config">${embed(setup)}<`),
+    'style.css': read('style.css') + SITE_STYLE,
+    ...Object.fromEntries(['setup.js', 'store.js', 'theme.js', ...['common', 'google', 'meta', 'classify'].map((f) => `collect/${f}.js`)].map((f) => [f, read(f)])),
+  };
+}
 
 export function reportHtml(all, options, { site = false } = {}) {
-  // Git can give files Windows line endings, so they are made the same first.
-  const read = (f) => fs.readFileSync(path.join(ROOT, 'public', f), 'utf8').replaceAll('\r\n', '\n');
   const data = reportData(all, options);
   if (site) data.report.site = true;
-  const swap = (s, from, to) => { if (s.split(from).length !== 2) throw new Error(`Report template: expected one "${from}"`); return s.replace(from, () => to); };
-  const code = `${read('model.js').replace(/^export /gm, '')}\n${read('app.js').replace(/^import .* from '\.\/model\.js';\r?\n/, '')}`;
-  if (/^(?:import|export) /m.test(code) || /<\/script/i.test(code)) throw new Error('Report template: the page code cannot be placed in one file');
-  // "<" is escaped so that no text in the data can end the script tag.
-  const json = JSON.stringify(data).replaceAll('<', '\\u003c');
+  const code = ['store.js', 'model.js', 'app.js'].map((f) => read(f).replace(/^import .* from '\.\/\w+\.js';\n/gm, '').replace(/^export /gm, '')).join('\n'), theme = read('theme.js');
+  if (/^(?:import|export) /m.test(code) || /<\/script/i.test(code + theme)) throw new Error('Report template: the page code cannot be placed in one file');
   let html = read('index.html').replace(/<dialog[\s\S]*?<\/dialog>\n/g, '');
-  html = swap(html, '<link rel="stylesheet" href="/style.css">', `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">\n<style>\n${read('style.css')}${site ? SITE_STYLE : ''}</style>`);
-  return swap(html, '<script type="module" src="/app.js"></script>', `<script type="application/json" id="report-data">${json}</script>\n<script type="module">\n${code}</script>`);
+  if (!site) html = html.replace(/<a id="own-link".*?<\/a>/, '<a id="own-link" hidden></a>');
+  html = swap(html, '<script src="/theme.js"></script>\n', '');
+  html = swap(html, '<link rel="stylesheet" href="/style.css">', `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">\n<style>\n${read('style.css')}${site ? SITE_STYLE : ''}</style>\n<script>\n${theme}</script>`);
+  return swap(html, '<script type="module" src="/app.js"></script>', `<script type="application/json" id="report-data">${embed(data)}</script>\n<script type="module">\n${code}</script>`);
 }

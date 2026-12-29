@@ -39,7 +39,9 @@ npm run site            builds the site in dist/site, to look at first
 npm run site:publish    uploads the data and publishes the site on GitHub Pages
 ```
 
-The site shows the same figures as the dashboard, in a neutral look. It has no refresh and no login. Each visitor's filters and prices are saved in their own browser. It never contains the Meta token, the Google Cloud project or prices you have changed in your own dashboard.
+The site shows the figures you have collected. It never contains your Meta token, your Google Cloud project or prices you have changed in your own dashboard.
+
+Under **Collect your own**, a visitor can use their own access to Google and Meta to collect fresh ad figures for the same brands and countries. This runs in the visitor's browser, with the same code as the dashboard (`public/collect`). Nothing is sent to the site's owner. The figures, the Google project and client ID, filters and prices are saved in that browser. The Google login is never saved, and the Meta token only if the visitor chooses to. Reviews and awards cannot be collected there, because the test sites do not let other web pages read them.
 
 It is only updated when you publish it. The code it uses is what is on `main`, so push first. Set it up once under **Settings > Pages** on GitHub: choose **GitHub Actions** as the source. On the free plan the repository must be public.
 
@@ -112,7 +114,7 @@ For more exact matching, add the brands' Facebook page IDs to `metaPageIds` in `
 - **Google figures cover all products, not just TVs.** The dataset has no ad text or landing page. The "Consumer electronics" filter uses Google's own topic label and also holds other electronics.
 - **Volume is scaled to the last 12 months.** Google counts an ad's whole life, so older ads are scaled by the days inside the window, assuming an even pace.
 - **Only the brands' own accounts are counted.** Ads that agencies run under their own name are missing. TCL is affected most and is far too low. LG includes the agency GIIR.
-- **Meta figures cover TV ads only**, picked out by the words in the ad (`scripts/lib/classify.mjs`).
+- **Meta figures cover TV ads only**, picked out by the words in the ad (`public/collect/classify.js`).
 - **Retailers' ads are not counted.**
 
 ## Sources

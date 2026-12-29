@@ -17,7 +17,9 @@
     "install:mac": "node scripts/install-mac.mjs",
     "zip:mac": "node scripts/package.mjs mac",
     "zip:source": "node scripts/package.mjs source",
-    "data:upload": "node scripts/upload-data.mjs"
+    "data:upload": "node scripts/upload-data.mjs",
+    "site": "node scripts/site.mjs",
+    "site:publish": "npm run data:upload && gh workflow run site.yml"
   },
   "engines": {
     "node": ">=22"

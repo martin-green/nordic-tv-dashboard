@@ -1,0 +1,47 @@
+# Publishes the public site on GitHub Pages. Only runs when asked: npm run site:publish
+name: Site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test
+      - name: Fetch the collected data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download data --repo "$GITHUB_REPOSITORY" --pattern data.tgz
+          mkdir -p data
+          tar -xzf data.tgz -C data
+      - run: node scripts/site.mjs
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/site
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

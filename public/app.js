@@ -16,9 +16,11 @@ function h(tag, props = {}, ...kids) {
 const link = (url, text) => (/^https?:\/\//.test(url || '') ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, text) : text);
 
 const state = { country: 'all', channel: 'all', area: 'all', outlet: 'all', brand: 'all', ads: 15, tests: 15, spendTable: false, monthTable: false };
-const STORE = 'tv-dashboard-assumptions';
+const STORE = 'tv-dashboard-assumptions', FILTERS = 'tv-dashboard-filters';
 // Set when this page is a saved report: the data is then in the file itself.
 const EMBEDDED = JSON.parse($('report-data')?.textContent || 'null'), REPORT = EMBEDDED?.report;
+// The app and the public site remember prices and filters in the browser. A saved report does not.
+const SITE = REPORT?.site === true, REMEMBER = !REPORT || SITE;
 let D, A, ROWS, BRANDS;
 
 const compact = (n) => (n < 1000 ? String(Math.round(n)) : new Intl.NumberFormat('en', { notation: 'compact', maximumSignificantDigits: 3 }).format(n));
@@ -44,10 +46,22 @@ function tip(e, title, rows) {
 const hide = () => { $('tip').hidden = true; };
 const hover = (title, rows) => ({ onpointermove: (e) => tip(e, title, rows), onpointerleave: hide, onfocus: (e) => tip(e, title, rows), onblur: hide, tabindex: 0, role: 'img', 'aria-label': `${title}: ${rows.map((r) => `${r[0]} ${r[1] || ''}`).join(', ')}` });
 
+function saveFilters() {
+  const { country, channel, area, outlet, brand } = state;
+  if (REMEMBER) try { localStorage.setItem(FILTERS, JSON.stringify({ country, channel, area, outlet, brand })); } catch { /* storage is turned off or full */ }
+}
+// Skips choices that no longer exist, such as a brand that has been removed.
+function restoreFilters() {
+  const valid = { country: Object.keys(D.config.countries), channel: Object.keys(CHANNELS).filter((k) => k !== 'meta' || D.meta), area: ['electronics'], outlet: ['Nordic', 'International'], brand: BRANDS.map((b) => b.id) };
+  try {
+    const saved = JSON.parse(localStorage.getItem(FILTERS)) || {};
+    for (const [k, list] of Object.entries(valid)) if (list.includes(saved[k])) state[k] = saved[k];
+  } catch { /* nothing usable is saved */ }
+}
 function segment(id, key, options, after) {
   $(id).replaceChildren(...options.map(([value, label, disabled]) => h('button', {
     type: 'button', 'aria-pressed': String(state[key] === value), disabled, title: disabled || null,
-    onclick: () => { state[key] = value; after(); $(id).querySelector('[aria-pressed=true]')?.focus(); },
+    onclick: () => { state[key] = value; saveFilters(); after(); $(id).querySelector('[aria-pressed=true]')?.focus(); },
   }, label)));
 }
 const table = (heads, rows, cls = '') => h('div', { class: 'scroll' }, h('table', { class: cls },
@@ -112,7 +126,7 @@ function renderAds() {
 
   segment('f-area', 'area', [['all', 'All products'], ['electronics', 'Consumer electronics']], renderAds);
 
-  if (!D.google && !D.meta) { $('ads-body').replaceChildren(h('p', { class: 'notice' }, REPORT ? 'This report has no ad data.' : 'No ad data yet. Press Refresh next to Google ads at the top.')); return; }
+  if (!D.google && !D.meta) { $('ads-body').replaceChildren(h('p', { class: 'notice' }, REPORT ? 'There is no ad data here.' : 'No ad data yet. Press Refresh next to Google ads at the top.')); return; }
   $('ads-sub').textContent = `Google ads from the brands' own accounts${D.google ? `, shown between ${day(D.google.from)} and ${day(D.google.to)}` : ''}. Google does not say which ads are for TVs: "Consumer electronics" is the closest group and also holds other electronics.${D.meta ? ' Meta figures cover TV ads only.' : ' Meta is not connected, so Facebook and Instagram are missing.'}`;
 
   const by = (b) => rows.filter((r) => r.brand === b.id);
@@ -160,7 +174,7 @@ function renderAds() {
 function renderReviews() {
   segment('f-outlet', 'outlet', [['all', 'All outlets'], ['Nordic', 'Nordic'], ['International', 'International']], renderReviews);
   segment('f-brand', 'brand', [['all', 'All brands'], ...BRANDS.map((b) => [b.id, b.name])], renderReviews);
-  if (!D.reviews) { $('rev-body').replaceChildren(h('p', { class: 'notice' }, REPORT ? 'This report has no reviews.' : 'No reviews yet. Press Refresh next to Reviews at the top.')); return; }
+  if (!D.reviews) { $('rev-body').replaceChildren(h('p', { class: 'notice' }, REPORT ? 'There are no reviews here.' : 'No reviews yet. Press Refresh next to Reviews at the top.')); return; }
   const inOutlet = D.reviews.reviews.filter((r) => state.outlet === 'all' || r.region === state.outlet);
   const shown = inOutlet.filter((r) => state.brand === 'all' || r.brand === state.brand);
   $('rev-sub').textContent = `Scored tests published since ${isoDay(D.reviews.since)} in ${[...new Set(inOutlet.map((r) => r.source))].join(', ')}. Scores are converted to a 0–100 scale to compare outlets.`;
@@ -177,7 +191,7 @@ function renderReviews() {
 }
 
 function renderAwards() {
-  if (!D.awards) { $('aw-body').replaceChildren(h('p', { class: 'notice' }, REPORT ? 'This report has no awards.' : 'No awards yet. Press Refresh next to Awards at the top.')); return; }
+  if (!D.awards) { $('aw-body').replaceChildren(h('p', { class: 'notice' }, REPORT ? 'There are no awards here.' : 'No awards yet. Press Refresh next to Awards at the top.')); return; }
   $('aw-sub').textContent = `TV awards from ${[...new Set(D.awards.awards.map((a) => a.body))].join(', ')}, latest editions. Ljud & Bild is the Nordic title.`;
   $('aw-body').replaceChildren(...BRANDS.map((b) => {
     const list = D.awards.awards.filter((a) => a.brand === b.id);
@@ -194,8 +208,9 @@ function renderMethod() {
       pair[i] = v;
       if (e.target.value === '' || !(v >= 0) || pair[0] > pair[1]) { e.target.value = A[g][k][cc][i]; $('me-msg').textContent = 'Not saved. Use numbers of 0 or more, with low no higher than high.'; return; }
       A[g][k][cc] = pair;
-      if (!REPORT) localStorage.setItem(STORE, JSON.stringify({ search: A.search, youtube: A.youtube, other: A.other, meta: A.meta }));
-      $('me-msg').textContent = REPORT ? 'The figures are updated until you close the report.' : 'Saved. The figures above are updated.';
+      let saved = REMEMBER;
+      if (REMEMBER) try { localStorage.setItem(STORE, JSON.stringify({ search: A.search, youtube: A.youtube, other: A.other, meta: A.meta })); } catch { saved = false; }
+      $('me-msg').textContent = saved ? 'Saved in this browser. The figures above are updated.' : `The figures are updated until you close the ${SITE || !REPORT ? 'page' : 'report'}.`;
       if (!$('ads').hidden) renderAds();
     } });
   const countries = Object.entries(D.config.countries);
@@ -211,7 +226,7 @@ function renderMethod() {
     card(`Cost assumptions, ${A.currency}`, 'Low and high per country. Change a value and the estimates update.', h('div', {},
       table([['Assumption'], ...countries.map(([, c]) => [c.name, 'nw'])], groups.map(([g, k, label]) => [label, ...countries.map(([cc]) => [field(g, k, cc, 0, label), ' ', field(g, k, cc, 1, label)])])),
       h('p', { class: 'small', id: 'me-msg', role: 'status' })),
-    h('button', { class: 'btn', type: 'button', onclick: () => { if (!REPORT) localStorage.removeItem(STORE); Object.assign(A, structuredClone(D.assumptions)); renderMethod(); if (!$('ads').hidden) renderAds(); } }, 'Reset to defaults')),
+    h('button', { class: 'btn', type: 'button', onclick: () => { if (REMEMBER) try { localStorage.removeItem(STORE); } catch { /* storage is turned off */ } Object.assign(A, structuredClone(D.assumptions)); renderMethod(); if (!$('ads').hidden) renderAds(); } }, 'Reset to defaults')),
     card('Where the defaults come from', D.assumptions.note, table([['Applies to'], ['Basis'], ['Source', 'nw']], D.assumptions.sources.map((s) => [s.applies, s.basis, s.url ? link(s.url, 'Open') : 'None'])))));
 }
 
@@ -231,7 +246,7 @@ function renderFreshness() {
     const text = running.includes(k) ? 'refreshing…' : cls === 'failed' ? `last refresh failed${at ? `, showing ${isoDay(localDay(at))}` : ''}` : at ? `${REPORT ? '' : 'updated '}${isoDay(localDay(at))}` : k === 'meta' ? 'not connected' : 'no data yet';
     return h('li', { class: cls, title: D.status[k]?.message || null }, h('span', { class: 'dot' }), h('b', {}, name), ` ${text}`, button([k], 'Refresh', `Refresh ${name}`),
       !REPORT && CONNECT[k] && h('button', { class: 'btn', type: 'button', disabled: running.length > 0, 'aria-label': `Connect ${name}`, onclick: () => openConnect(k) }, 'Connect'));
-  }).filter(Boolean), REPORT ? h('li', {}, `Report created ${isoDay(localDay(REPORT.createdAt))}`) : h('li', {}, button(Object.keys(NAMES), 'Refresh all', 'Refresh all sources')));
+  }).filter(Boolean), REPORT ? h('li', {}, `${SITE ? 'Site updated' : 'Report created'} ${isoDay(localDay(REPORT.createdAt))}`) : h('li', {}, button(Object.keys(NAMES), 'Refresh all', 'Refresh all sources')));
 }
 
 const api = async (url, post) => {
@@ -310,8 +325,9 @@ async function load() {
   D = REPORT ? EMBEDDED : await (await api('/api/data')).json();
   A = structuredClone(D.assumptions);
   // A report keeps the figures it was made with.
-  if (!REPORT) try { Object.assign(A, JSON.parse(localStorage.getItem(STORE)) || {}); } catch { localStorage.removeItem(STORE); }
+  if (REMEMBER) try { Object.assign(A, JSON.parse(localStorage.getItem(STORE)) || {}); } catch { /* nothing usable is saved */ }
   BRANDS = D.config.brands;
+  if (REMEMBER) restoreFilters();
   ROWS = flatten(D.google, D.meta);
   renderFreshness();
   const draw = { ads: renderAds, reviews: renderReviews, awards: renderAwards, method: renderMethod };

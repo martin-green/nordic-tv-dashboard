@@ -55,6 +55,15 @@ test('a report is one safe file without private details', async () => {
   assert.deepEqual([data.report.title, data.report.state, data.report.sections, data.google, data.reviews.reviews.length], [EVIL, { country: 'SE' }, ['reviews'], null, 1]);
 });
 
+test('the public site has no private details and says what it is', async () => {
+  const { bundle, siteHtml } = await import('../scripts/lib/report.mjs');
+  const html = siteHtml({ ...bundle(), googleProject: 'my-private-project' });
+  for (const bad of [SECRET, 'my-private-project', 'excludeIds', '<script>alert', 'src="/', 'href="/', '<dialog']) assert.ok(!html.includes(bad), bad);
+  const { report } = JSON.parse(html.match(/id="report-data">([\s\S]*?)<\/script>/)[1]);
+  assert.ok(report.site && report.note.includes('not affiliated'));
+  assert.ok(!(await ask('POST', '/api/report', { site: true })).text.includes('"site":true'));
+});
+
 test('the Google project can be set, and is asked for when missing', async () => {
   const file = path.join(HOME, 'config', 'local.json'), shared = path.join(HOME, 'config', 'google.json'), before = fs.readFileSync(shared, 'utf8');
   assert.equal((await ask('POST', '/api/google-project', { project: '../x' })).status, 400);

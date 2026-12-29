@@ -2,7 +2,7 @@
 
 A local dashboard comparing Samsung, LG, TCL and Hisense TVs in Sweden, Norway, Finland, Denmark and Iceland: advertising, test reviews and awards.
 
-Private project. No licence is given to use, copy or share it. It is not affiliated with, or approved by, Samsung, LG, TCL, Hisense, Google or Meta.
+No licence is given to use, copy or share this project. It is not affiliated with, or approved by, Samsung, LG, TCL, Hisense, Google or Meta.
 
 ## Run it
 
@@ -30,7 +30,18 @@ git push --follow-tags  starts the build
 
 Follow the build under **Actions** on GitHub. When it is done, open **Releases**, check the draft and press **Publish release**. To try a build without a release, open Actions > Release and press **Run workflow**.
 
-The data goes to a release called `data`. It needs the GitHub CLI (`gh auth login`), and refuses to upload if the repository is not private. Private repositories have a limited number of free build minutes each month, and Mac minutes count several times over.
+The data goes to a release called `data`. It needs the GitHub CLI (`gh auth login`). Anyone who can see the repository can download the data.
+
+## Public site
+
+```
+npm run site            builds the site in dist/site, to look at first
+npm run site:publish    uploads the data and publishes the site on GitHub Pages
+```
+
+The site shows the same figures as the dashboard, in a neutral look. It has no refresh and no login. Each visitor's filters and prices are saved in their own browser. It never contains the Meta token, the Google Cloud project or prices you have changed in your own dashboard.
+
+It is only updated when you publish it. The code it uses is what is on `main`, so push first. Set it up once under **Settings > Pages** on GitHub: choose **GitHub Actions** as the source. On the free plan the repository must be public.
 
 ## Windows app
 

@@ -1,17 +1,11 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DATA, ROOT, readJson, settings, saveMetaToken, saveGoogleProject, isMain } from './scripts/lib/util.mjs';
-import { reportHtml } from './scripts/lib/report.mjs';
+import { ROOT, saveMetaToken, saveGoogleProject, isMain } from './scripts/lib/util.mjs';
+import { bundle, reportHtml } from './scripts/lib/report.mjs';
 import { refresh, SOURCES } from './scripts/refresh.mjs';
 
 const FILES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/model.js': ['model.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'] };
-const stored = (name, fallback = null) => readJson(path.join(DATA, `${name}.json`), fallback);
-
-const bundle = () => ({
-  googleProject: settings('google').project, config: settings('brands'), assumptions: settings('assumptions'), status: stored('status', {}),
-  google: stored('google-ads'), meta: stored('meta-ads'), reviews: stored('reviews'), awards: stored('awards'),
-});
 
 // One refresh at a time, and only when someone asks for it.
 const job = { running: false, sources: [], log: [], results: null };

@@ -1,6 +1,6 @@
 {
   "name": "nordic-tv-dashboard",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "Nordic TV competitor overview: ad activity, reviews and awards for Samsung, LG, TCL and Hisense",

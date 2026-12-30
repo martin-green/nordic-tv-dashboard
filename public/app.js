@@ -128,14 +128,14 @@ function renderAds() {
   segment('f-area', 'area', [['all', 'All products'], ['electronics', 'Consumer electronics']], renderAds);
 
   if (!D.google && !D.meta) { $('ads-body').replaceChildren(h('p', { class: 'notice' }, REPORT ? 'There is no ad data here.' : 'No ad data yet. Press Refresh next to Google ads at the top.')); return; }
-  $('ads-sub').textContent = `Google ads from the brands' own accounts${D.google ? `, shown between ${day(D.google.from)} and ${day(D.google.to)}` : ''}. Google does not say which ads are for TVs: "Consumer electronics" is the closest group and also holds other electronics.${D.meta ? ' Meta figures cover TV ads only.' : ' Meta is not connected, so Facebook and Instagram are missing.'}`;
+  $('ads-sub').textContent = `Google ads from the brands' own accounts${D.google ? `, shown between ${day(D.google.from)} and ${day(D.google.to)}` : ''}. Google does not say which ads are for TVs: "Consumer electronics" is the closest group and also holds other electronics.${D.meta ? ' Meta lists ordinary ads only if they reached someone in the EU, so ads shown only in Norway or Iceland are missing. Meta figures cover TV ads only.' : ' Meta is not connected, so Facebook and Instagram are missing.'}`;
 
   const by = (b) => rows.filter((r) => r.brand === b.id);
   const stats = BRANDS.map((b) => summarise(by(b), A));
   const tiles = h('div', { class: 'grid four' }, BRANDS.map((b, i) => {
     const s = stats[i];
     return h('div', { class: 'card' }, brandTag(b), h('div', { class: 'big' }, s.ads.toLocaleString('en')), h('div', { class: 'small' }, s.ads === 1 ? 'ad' : 'ads'),
-      h('div', { class: 'small' }, s.known ? `Est. spend ${range(s.spendLo, s.spendHi, money)}` : 'No volume published'), b.adsNote && h('div', { class: 'small' }, b.adsNote));
+      h('div', { class: 'small' }, s.known ? `Est. spend ${range(s.spendLo, s.spendHi, money)}` : 'No volume published'), state.channel !== 'meta' && b.adsNote && h('div', { class: 'small' }, b.adsNote));
   }));
 
   const pending = stats.reduce((n, s) => n + s.pending, 0), known = stats.reduce((n, s) => n + s.known, 0);

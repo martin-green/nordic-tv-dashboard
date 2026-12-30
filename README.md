@@ -103,9 +103,9 @@ Meta data comes from the official Ad Library API, which needs a token of your ow
 3. Open https://developers.facebook.com/tools/explorer, choose your app, choose "User Token" and press "Generate Access Token". An app token (`number|letters`) does not work.
 4. Press **Connect** next to Meta ads at the top of the page and paste the token. It is saved in `.env` on this computer.
 
-Explorer tokens last an hour or two. In the Access Token Debugger (https://developers.facebook.com/tools/debug/accesstoken) you can extend one to about 60 days. If the refresh says Meta refused the request, create a new one. Meta publishes reach for EU countries. Norway and Iceland are outside the EU, so reach may be missing there.
+Explorer tokens last an hour or two. In the Access Token Debugger (https://developers.facebook.com/tools/debug/accesstoken) you can extend one to about 60 days. If the refresh says Meta refused the request, create a new one. Meta lists ordinary ads only if they reached someone in the EU. Ads shown only in Norway or Iceland are therefore missing, and reach is not published there.
 
-For more exact matching, add the brands' Facebook page IDs to `metaPageIds` in `config/brands.json`. Without them, ads are found by search words and kept when the page name matches the brand.
+For more exact matching, add the brands' Facebook page IDs to `metaPageIds` in `config/brands.json`. Without them, the brands' pages are found with a few searches and kept when the page name matches the brand. After that, all ads from those pages are read.
 
 ## What the figures mean
 

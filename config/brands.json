@@ -11,14 +11,14 @@
     {
       "id": "samsung", "name": "Samsung", "domains": ["samsung.com"],
       "googleAdvertisers": {"match":"samsung","exclude":"samsung (?:securities|sds)|serwis","excludeIds":["AR12279191429158273025","AR01086888212086915073"]},
-      "metaPageIds": [], "metaPageName": "\\bsamsung\\b",
+      "metaPageIds": [], "metaPageName": "^samsung\\b",
       "metaSearch": ["Samsung TV", "Samsung OLED", "Neo QLED"],
       "models": "\\b(?:q[en]\\d{2})?(?:s(?:85|9[059])[d-h]|qn(?:7|8|9)\\d{1,2}[a-h]?|the (?:frame|serif|sero|terrace)|micro ?rgb)\\b"
     },
     {
       "id": "lg", "name": "LG", "domains": ["lg.com"],
       "googleAdvertisers": {"match":"^lg electronics|^lg전자|^엘지전자|^giir "},
-      "metaPageIds": [], "metaPageName": "^lg\\b",
+      "metaPageIds": [], "metaPageName": "^lg\\b(?! *(?:display|samsung|water|söderberg))",
       "metaSearch": ["LG TV", "LG OLED", "LG QNED"],
       "models": "\\b(?:oled ?(?:evo|\\d{2})\\w*|qned ?\\w*|nanocell|webos tv)\\b"
     },
@@ -26,7 +26,7 @@
       "id": "tcl", "name": "TCL", "domains": ["tcl.com"],
       "googleAdvertisers": {"match":"(?:^|[^a-z])tcl(?:[^a-z]|$)"},
       "adsNote": "Far too low: most TCL ads run through agencies that Google does not link to TCL.",
-      "metaPageIds": [], "metaPageName": "\\btcl\\b",
+      "metaPageIds": [], "metaPageName": "\\btcl\\b(?! *csot)",
       "metaSearch": ["TCL TV", "TCL Mini LED", "TCL QLED"],
       "models": "\\b(?:\\d{2,3})?(?:x11[kl]|c[678]\\d?[5kl]s?|c[789]55|p[678]l|rm9l|nxtframe|qd-?mini ?led)\\b"
     },

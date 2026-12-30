@@ -2,9 +2,10 @@
 import { monthsAgo, request } from './common.js';
 import { classify } from './classify.js';
 
-const FIELDS = ['id', 'page_id', 'page_name', 'ad_creative_bodies', 'ad_creative_link_titles', 'ad_creative_link_captions',
+const FULL = ['id', 'page_id', 'page_name', 'ad_creative_bodies', 'ad_creative_link_titles', 'ad_creative_link_captions',
   'ad_creative_link_descriptions', 'ad_delivery_start_time', 'ad_delivery_stop_time', 'publisher_platforms',
   'eu_total_reach', 'age_country_gender_reach_breakdown'].join(',');
+const LIGHT = 'id,page_id,page_name';
 
 // Meta's own reason, plus what to do about the common ones.
 export function explain(e, token) {
@@ -18,6 +19,9 @@ export function explain(e, token) {
   return `Meta refused the request: ${reason}.${hint}`;
 }
 
+const n = (x) => x.toLocaleString('en');
+export const describe = (p) => `${p.what}, step ${Math.min(p.done + 1, p.total)} of ${p.total}. ${n(p.checked)} ads checked, ${n(p.found)} from the four brands`;
+
 // Reach per country, summed over the age and gender groups Meta publishes.
 export function reachByCountry(ad) {
   const out = {};
@@ -28,44 +32,67 @@ export function reachByCountry(ad) {
 }
 
 // Needs a user token from someone Meta has approved. The token is only sent in a header, never stored here.
-export async function collect({ cfg, token, version = 'v24.0', base = 'https://graph.facebook.com', get = request, log = () => {}, now = new Date() }) {
+// progress is called before the first request and after every answer from Meta.
+export async function collect({ cfg, token, version = 'v24.0', base = 'https://graph.facebook.com', get = request, progress = () => {}, now = new Date() }) {
   const since = monthsAgo(cfg.windowMonths, now).toISOString().slice(0, 10);
-  const found = new Map();
+  const countries = Object.keys(cfg.countries), found = new Map(), own = new Set();
+  const pages = Object.fromEntries(cfg.brands.map((b) => [b.id, new Set(b.metaPageIds)]));
+  // A search for "Samsung TV" mostly returns other shops' ads, and Meta refuses to give full details on that many.
+  // So first find the brands' own pages with a light search, then read the full ads of those pages only.
+  const steps = [
+    ...cfg.brands.filter((b) => !b.metaPageIds.length).flatMap((brand) => brand.metaSearch.map((term) => ({ brand, term, what: `Finding ${brand.name}'s pages` }))),
+    ...cfg.brands.flatMap((brand) => countries.map((cc) => ({ brand, cc, what: `Reading ${brand.name}'s ads in ${cfg.countries[cc].name}` }))),
+  ];
+  let done = 0, checked = 0;
+  const tell = (step) => progress({ done, total: steps.length, what: step.what, checked, found: own.size });
 
-  const list = async (brand, cc, scope) => {
-    const q = new URLSearchParams({
-      ad_type: 'ALL', ad_active_status: 'ALL', ad_reached_countries: JSON.stringify([cc]),
-      ad_delivery_date_min: since, fields: FIELDS, limit: '250', ...scope,
-    });
-    let after = '';
-    for (let page = 0; page < 100; page++) {
+  const list = async (step, scope, reached, fields, limit, each) => {
+    const q = new URLSearchParams({ ad_type: 'ALL', ad_active_status: 'ALL', ad_reached_countries: JSON.stringify(reached), ad_delivery_date_min: since, fields, ...scope });
+    for (let after = '', page = 0; ; page++) {
+      if (page > 2000) throw new Error('Meta kept sending more pages than expected');
+      q.set('limit', limit);
       if (after) q.set('after', after);
       let r;
       try { r = await (await get(`${base}/${version}/ads_archive?${q}`, { headers: { authorization: `Bearer ${token}` } })).json(); }
-      catch (e) { throw new Error(explain(e, token)); }
-      for (const ad of r.data || []) {
-        if (!brand.metaPageIds.length && !new RegExp(brand.metaPageName, 'i').test(ad.page_name || '')) continue;
-        const a = found.get(ad.id) || { ad, brand: brand.id, seen: new Set() };
-        a.seen.add(cc);
-        found.set(ad.id, a);
+      catch (e) {
+        // Meta's answer to a page that is too heavy. A smaller one continues from the same place.
+        if (limit > 25 && /reduce the amount of data/i.test(e.body)) { limit = Math.floor(limit / 2); tell(step); continue; }
+        throw new Error(explain(e, token));
       }
+      for (const ad of r.data || []) each(ad);
+      checked += r.data?.length || 0;
       after = r.paging?.next ? r.paging.cursors?.after : '';
-      if (!after) break;
+      if (!after) return;
+      tell(step);
     }
   };
 
   // Sequential on purpose: Meta rate-limits per token.
-  for (const b of cfg.brands) {
-    const scopes = b.metaPageIds.length ? [{ search_page_ids: JSON.stringify(b.metaPageIds) }] : b.metaSearch.map((s) => ({ search_terms: s }));
-    for (const cc of Object.keys(cfg.countries)) for (const s of scopes) await list(b, cc, s);
-    log(`${b.name}: listed`);
+  tell(steps[0]);
+  for (const step of steps) {
+    const { brand, term, cc } = step;
+    if (term) {
+      const name = new RegExp(brand.metaPageName, 'iu');
+      await list(step, { search_terms: term }, countries, LIGHT, 1000, (ad) => { if (name.test((ad.page_name || '').trim())) { pages[brand.id].add(ad.page_id); own.add(ad.id); } });
+    } else {
+      const ids = [...pages[brand.id]];
+      // Meta takes at most 10 pages at a time.
+      for (let i = 0; i < ids.length; i += 10) {
+        await list(step, { search_page_ids: JSON.stringify(ids.slice(i, i + 10)) }, [cc], FULL, 250, (ad) => {
+          const a = found.get(ad.id) || { ad, brand: brand.id, seen: new Set() };
+          a.seen.add(cc); found.set(ad.id, a); own.add(ad.id);
+        });
+      }
+    }
+    done++; tell(steps[done] || step);
   }
 
   const models = Object.fromEntries(cfg.brands.map((b) => [b.id, b.models]));
   const day = (s) => (s ? Number(s.slice(0, 10).replaceAll('-', '')) : null);
   const ads = [];
   for (const { ad, brand, seen } of found.values()) {
-    const text = [...(ad.ad_creative_link_titles || []), ...(ad.ad_creative_bodies || []), ...(ad.ad_creative_link_descriptions || [])].join(' ');
+    // Ads with several cards repeat the same text for each one.
+    const text = [...new Set([...(ad.ad_creative_link_titles || []), ...(ad.ad_creative_bodies || []), ...(ad.ad_creative_link_descriptions || [])])].join(' ');
     const caption = ad.ad_creative_link_captions?.[0] || '';
     const c = classify({ text, url: /^https?:/.test(caption) ? caption : `https://${caption}`, models: models[brand] });
     if (!c.tv) continue;

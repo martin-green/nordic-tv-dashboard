@@ -10,7 +10,7 @@ import { brandFor, build, split, explain as explainGoogle } from '../public/coll
 import { parseReview } from '../scripts/reviews.mjs';
 import { pairs } from '../scripts/awards.mjs';
 import { run as meta } from '../scripts/meta-ads.mjs';
-import { explain } from '../public/collect/meta.js';
+import { collect, describe, explain } from '../public/collect/meta.js';
 
 const models = Object.fromEntries(config().brands.map((b) => [b.id, b.models]));
 const tv = (text, url, brand = 'samsung') => classify({ text, url, models: models[brand] }).tv;
@@ -100,11 +100,12 @@ test('Meta: pages through results, keeps only brand TV ads, and never stores the
   const srv = http.createServer((req, res) => {
     const q = new URL(req.url, 'http://x').searchParams;
     asked.push([req.headers.authorization, req.url]);
-    const se = q.get('ad_reached_countries') === '["SE"]' && q.get('search_terms') === 'Samsung TV';
-    const body = !se ? { data: [] } : q.get('after') ? { data: [ad('2', 'Samsung Sverige', 'Galaxy S26 mobil')] } : {
-      data: [ad('1', 'Samsung Sverige', 'Neo QLED TV', { age_country_gender_reach_breakdown: [{ country: 'SE', age_gender_breakdowns: [{ male: 100, female: 50 }, { unknown: 5 }] }, { country: 'DE', age_gender_breakdowns: [{ male: 9 }] }] }), ad('3', 'Elgiganten', 'Samsung TV')],
-      paging: { cursors: { after: 'c1' }, next: 'https://x/?access_token=SECRET' },
-    };
+    const own = q.get('search_page_ids') === '["p1"]' && q.get('ad_reached_countries') === '["SE"]';
+    const body = q.get('search_terms') === 'Samsung TV' ? { data: [{ id: '1', page_id: 'p1', page_name: 'Samsung Sverige' }, { id: '3', page_id: 'p3', page_name: 'Elgiganten' }] }
+      : !own ? { data: [] } : q.get('after') ? { data: [ad('2', 'Samsung Sverige', 'Galaxy S26 mobil')] } : {
+        data: [ad('1', 'Samsung Sverige', 'Neo QLED TV', { age_country_gender_reach_breakdown: [{ country: 'SE', age_gender_breakdowns: [{ male: 100, female: 50 }, { unknown: 5 }] }, { country: 'DE', age_gender_breakdowns: [{ male: 9 }] }] })],
+        paging: { cursors: { after: 'c1' }, next: 'https://x/?access_token=SECRET' },
+      };
     res.end(JSON.stringify(body));
   });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
@@ -116,7 +117,7 @@ test('Meta: pages through results, keeps only brand TV ads, and never stores the
   assert.deepEqual(ads.map((a) => a.id), ['1']);
   assert.equal(ads[0].countries.SE.reach, 155);
   assert.ok(!raw.includes(token));
-  assert.ok(asked.every(([auth, url]) => auth === `Bearer ${token}` && !url.includes(token)));
+  assert.ok(asked.every(([auth, url]) => auth === `Bearer ${token}` && !url.includes(token) && !url.includes('p3')));
 });
 
 test('Meta: says it is not connected when there is no token', async () => {
@@ -128,4 +129,38 @@ test('Meta: explains a refusal without revealing the token', () => {
   assert.match(msg, /No permission/);
   assert.match(msg, /user token/);
   assert.ok(!msg.includes('12|abc'));
+});
+
+const answers = (fn) => async (url) => {
+  const j = fn(new URL(url).searchParams);
+  if (j.error) throw Object.assign(new Error('HTTP 500'), { status: 500, body: JSON.stringify(j) });
+  return { json: async () => j };
+};
+
+test('Meta: reports progress after every answer, from nothing to all steps', async () => {
+  const cfg = config(), seen = [];
+  const get = answers((q) => (q.get('search_terms') !== 'Samsung TV' ? { data: [] } : { data: [{ id: q.get('after') || 'a', page_id: 'p', page_name: 'Samsung' }], paging: q.get('after') ? {} : { next: 'x', cursors: { after: 'c' } } }));
+  await collect({ cfg, token: 't', get, progress: (p) => seen.push(p) });
+  const total = cfg.brands.reduce((n, b) => n + b.metaSearch.length, 0) + cfg.brands.length * Object.keys(cfg.countries).length;
+  assert.deepEqual([seen[0].done, seen[0].checked, seen.at(-1).done, seen.at(-1).total, seen.at(-1).checked], [0, 0, total, total, 2]);
+  assert.ok(seen.every((p, i) => !i || p.done >= seen[i - 1].done));
+  assert.equal(describe(seen[1]), "Finding Samsung's pages, step 1 of 32. 1 ads checked, 1 from the four brands");
+});
+
+test('Meta: asks for less when a page is too heavy, and gives up on other errors', async () => {
+  const cfg = config(), limits = [];
+  const heavy = answers((q) => {
+    if (q.get('search_terms')) return { data: q.get('search_terms') === 'LG TV' ? [{ id: '1', page_id: 'p', page_name: 'LG Global' }] : [] };
+    limits.push(Number(q.get('limit')));
+    return limits.at(-1) > 100 ? { error: { code: 1, message: "Please reduce the amount of data you're asking for, then retry your request" } } : { data: [{ id: '1', page_name: 'LG Global', ad_creative_link_titles: ['LG OLED TV'] }] };
+  });
+  const { data } = await collect({ cfg, token: 't', get: heavy });
+  assert.deepEqual([limits.slice(0, 3), data.ads.length], [[250, 125, 62], 1]);
+  await assert.rejects(collect({ cfg, token: 't', get: answers(() => ({ error: { code: 190, message: 'Expired' } })) }), /Make a new one/);
+});
+
+test('Meta: leaves out other companies with similar page names', () => {
+  const b = (name) => config().brands.filter((x) => new RegExp(x.metaPageName, 'iu').test(name)).map((x) => x.id).join();
+  assert.deepEqual(['Samsung', 'LG Global', 'TCL Electronics', 'Hisense Sverige'].map(b), ['samsung', 'lg', 'tcl', 'hisense']);
+  for (const n of ['LG Display Global', 'LG Samsung BOE CSOT HKC AUO Innolux LCD Screens of all sizes available', 'LG  WaTer Indonesia', 'LG Söderberg Fastigheter AB', 'TCL CSOT', 'Elgiganten']) assert.equal(b(n), '', n);
 });

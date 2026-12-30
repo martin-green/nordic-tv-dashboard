@@ -1,7 +1,7 @@
 // The public site's page for collecting with your own Google and Meta access.
 // The Google login is kept in memory only. The Meta token is saved only when the visitor asks for it.
 import { collect as collectGoogle, summary } from './collect/google.js';
-import { collect as collectMeta } from './collect/meta.js';
+import { collect as collectMeta, describe } from './collect/meta.js';
 import { clearOwn, loadOwn, saveOwn } from './store.js';
 
 const $ = (id) => document.getElementById(id);
@@ -26,22 +26,45 @@ async function showOwn() {
   }));
 }
 
+// Shows that a collection is alive: a bar, the time so far, and how long ago the last answer came.
+// A bar without a value moves back and forth, for work that cannot be measured.
+function progressBar(message, label) {
+  const box = document.createElement('div'), bar = document.createElement('progress'), text = document.createElement('p');
+  box.className = 'run'; bar.max = 1; bar.setAttribute('aria-label', label); text.className = 'small';
+  box.append(bar, text); $(message).after(box);
+  const start = Date.now();
+  let last = start, detail = '', percent = '';
+  const span = (ms) => { const s = Math.round(ms / 1000); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`; };
+  const draw = () => {
+    const quiet = Date.now() - last;
+    text.textContent = `${percent}${span(Date.now() - start)} so far. ${detail}${quiet > 15000 ? ` Waiting for an answer for ${span(quiet)}.` : ''}`;
+  };
+  const timer = setInterval(draw, 1000);
+  draw();
+  return {
+    update(what, share) { last = Date.now(); detail = `${what}.`; if (share !== undefined) { bar.value = share; percent = `${Math.floor(share * 100)}% done, `; } draw(); },
+    end() { clearInterval(timer); box.remove(); },
+  };
+}
+
 // One collection at a time. The figures already saved are only replaced when it succeeds.
-async function collect(kind, message, work) {
+async function collect(kind, message, wait, work) {
   if (busy) return;
   busy = true;
   const buttons = document.querySelectorAll('main button');
   for (const b of buttons) b.disabled = true;
   const say = (text) => { $(message).textContent = text; };
-  say('Collecting. This can take a few minutes. Keep this page open.');
+  say(`Collecting. ${wait} Keep this page open.`);
+  const bar = progressBar(message, `Collecting ${kind === 'google' ? 'Google' : 'Meta'} ads`);
   try {
-    const { data, text } = await work((m) => say(`Collecting: ${m}…`));
+    const { data, text } = await work(bar.update);
     try { await saveOwn(kind, data); } catch { throw new Error('The figures were collected, but this browser did not allow them to be saved. Private windows often block this'); }
     say(`Done. ${text}. `);
     const a = document.createElement('a');
     a.href = 'index.html'; a.textContent = 'See the overview';
     $(message).append(a);
   } catch (e) { say(`Nothing was changed. ${e.message}`); }
+  bar.end();
   busy = false;
   for (const b of buttons) b.disabled = false;
   await showOwn();
@@ -71,8 +94,8 @@ function returnedLogin() {
   if (!expected || back.get('state') !== expected || !project) { $('g-msg').textContent = 'The login was not started from this page, so it was not used. Please try again.'; return; }
   if (!token) { $('g-msg').textContent = back.get('error') === 'access_denied' ? 'You did not allow access, so nothing was collected.' : `Google did not log you in: ${back.get('error') || 'no reason given'}.`; return; }
   if (!(back.get('scope') || '').split(' ').includes(SCOPE)) { $('g-msg').textContent = 'Google logged you in, but without access to BigQuery. Try again and tick the box for BigQuery.'; return; }
-  collect('google', 'g-msg', async (log) => {
-    const data = await collectGoogle({ cfg, google, project, token, log });
+  collect('google', 'g-msg', 'This usually takes a minute or two.', async (update) => {
+    const data = await collectGoogle({ cfg, google, project, token, log: (m) => update(m[0].toUpperCase() + m.slice(1)) });
     return { data, text: summary(data, cfg) };
   });
 }
@@ -82,8 +105,8 @@ $('m-form').onsubmit = (e) => {
   const token = $('m-token').value.trim();
   if (!/^[\w|.-]{20,1000}$/.test(token)) { $('m-msg').textContent = 'That does not look like a Meta token.'; return; }
   write(localStorage, TOKEN, $('m-remember').checked ? token : null);
-  collect('meta', 'm-msg', async (log) => {
-    const { data, summary: text } = await collectMeta({ cfg, token, log });
+  collect('meta', 'm-msg', 'This usually takes 2 to 5 minutes.', async (update) => {
+    const { data, summary: text } = await collectMeta({ cfg, token, progress: (p) => update(describe(p), p.done / p.total) });
     return { data, text };
   });
 };

@@ -5,7 +5,7 @@ import { ROOT, saveMetaToken, saveGoogleProject, isMain } from './scripts/lib/ut
 import { bundle, reportHtml } from './scripts/lib/report.mjs';
 import { refresh, SOURCES } from './scripts/refresh.mjs';
 
-const FILES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/model.js': ['model.js', 'text/javascript'], '/store.js': ['store.js', 'text/javascript'], '/theme.js': ['theme.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'] };
+const FILES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/model.js': ['model.js', 'text/javascript'], '/store.js': ['store.js', 'text/javascript'], '/report.js': ['report.js', 'text/javascript'], '/theme.js': ['theme.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'] };
 
 // One refresh at a time, and only when someone asks for it.
 const job = { running: false, sources: [], log: [], results: null };

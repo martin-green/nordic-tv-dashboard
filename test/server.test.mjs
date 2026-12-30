@@ -59,7 +59,7 @@ test('the public site has no private details and says what it is', async () => {
   const { bundle, siteFiles } = await import('../scripts/lib/report.mjs');
   const files = siteFiles({ ...bundle(), googleProject: 'my-private-project' }), html = files['index.html'];
   for (const [name, text] of Object.entries(files)) for (const bad of [SECRET, 'my-private-project', 'META_ACCESS_TOKEN']) assert.ok(!text.includes(bad), `${name}: ${bad}`);
-  for (const bad of ['excludeIds', '<script>alert', 'src="/', 'href="/', '<dialog']) assert.ok(!html.includes(bad), bad);
+  for (const bad of ['excludeIds', '<script>alert', 'src="/', 'href="/', '<dialog id="google', '<dialog id="meta']) assert.ok(!html.includes(bad), bad);
   const { report } = JSON.parse(html.match(/id="report-data">([\s\S]*?)<\/script>/)[1]);
   assert.ok(report.site && report.note.includes('not affiliated'));
   // The setup page handles keys, so it may only talk to Google and Meta, and every file it loads must be there.
@@ -69,6 +69,16 @@ test('the public site has no private details and says what it is', async () => {
   for (const [, f] of setup.matchAll(/(?:src|href)="([\w/]+\.(?:js|css|html))"/g)) assert.ok(files[f], f);
   for (const [name, text] of Object.entries(files)) if (name.endsWith('.js')) for (const [, f] of text.matchAll(/^import .* from '\.\/([\w/]+\.js)';/gm)) assert.ok(files[name.includes('/') ? `collect/${f}` : f], `${name}: ${f}`);
   assert.ok(!(await ask('POST', '/api/report', { site: true })).text.includes('"site":true'));
+});
+
+test('a visitor to the public site can save a report with their own figures', async () => {
+  const { bundle, siteFiles } = await import('../scripts/lib/report.mjs');
+  const { fillReport, reportData } = await import('../public/report.js');
+  const html = siteFiles(bundle())['index.html'], read = (s, id) => JSON.parse(s.split(`id="${id}">`)[1].split('</script>')[0]);
+  const seen = { ...read(html, 'report-data'), google: { ads: [{ id: EVIL }] }, own: { google: { ads: [] } } };
+  const report = fillReport(read(html, 'report-template'), reportData(seen, { title: 'Mine' })), data = read(report, 'report-data');
+  assert.deepEqual([data.report.title, data.report.site, data.google.ads[0].id, data.own], ['Mine', undefined, EVIL, undefined]);
+  for (const bad of ['<script>alert', '<dialog', 'id="report-template"', 'setup.html', 'src="/', 'href="/']) assert.ok(!report.includes(bad), bad);
 });
 
 test('the Google project can be set, and is asked for when missing', async () => {

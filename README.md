@@ -70,7 +70,9 @@ The app keeps its own settings, token and data. Find them with File > Show Setti
 
 ## Reports
 
-Press **Save report** to save one HTML file. Anyone can open it in a browser, also offline, and its filters, tooltips and tables work. It starts with the filters and cost assumptions you had when saving. It holds a copy of the data (about 5 MB) but no token.
+Press **Save report** to save one HTML file. Anyone can open it in a browser, also offline, and its filters, tooltips and tables work. It starts with the filters and cost assumptions you had when saving. It holds a copy of the data (about 4 MB) but no token.
+
+This also works on the public site. A visitor who has collected their own figures gets a report with those, and the published figures for the rest. The visitor's browser makes the file, so nothing is sent to the site's owner.
 
 ## Refresh the data
 
@@ -111,7 +113,7 @@ For more exact matching, add the brands' Facebook page IDs to `metaPageIds` in `
 
 - **Spend is an estimate.** Neither Google nor Meta publishes what commercial advertisers pay. The dashboard multiplies published volume by cost assumptions, which you can edit on the page or in `config/assumptions.json`.
 - **Google impressions are ranges**, and new ads have none until Google publishes them.
-- **Google figures cover all products, not just TVs.** The dataset has no ad text or landing page. The "Consumer electronics" filter uses Google's own topic label and also holds other electronics.
+- **Google figures cover more than TVs.** The dataset has no ad text or landing page, only Google's own topic label. Ads labelled "Internet & Telecom" are left out, because they are mostly for phones. The "Consumer electronics" filter also holds other electronics, including some phones that Google does not label as such.
 - **Volume is scaled to the last 12 months.** Google counts an ad's whole life, so older ads are scaled by the days inside the window, assuming an even pace.
 - **Only the brands' own accounts are counted.** Ads that agencies run under their own name are missing. TCL is affected most and is far too low. LG includes the agency GIIR.
 - **Meta figures cover TV ads only**, picked out by the words in the ad (`public/collect/classify.js`).

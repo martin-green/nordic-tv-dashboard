@@ -1,3 +1,4 @@
+import { fillReport, reportData } from './report.js';
 import { loadOwn } from './store.js';
 import { CHANNELS, adKey, flatten, spend, summarise, months, activeByMonth, localDay, reviewSummary } from './model.js';
 
@@ -125,10 +126,10 @@ function renderAds() {
   segment('f-country', 'country', [['all', 'All countries'], ...countries.map(([k, c]) => [k, c.name])], renderAds);
   segment('f-channel', 'channel', [['all', 'All channels'], ...Object.entries(CHANNELS).map(([k, n]) => [k, n, k === 'meta' && !D.meta ? 'Meta is not connected' : false])], renderAds);
 
-  segment('f-area', 'area', [['all', 'All products'], ['electronics', 'Consumer electronics']], renderAds);
+  segment('f-area', 'area', [['all', 'All except phones'], ['electronics', 'Consumer electronics']], renderAds);
 
   if (!D.google && !D.meta) { $('ads-body').replaceChildren(h('p', { class: 'notice' }, REPORT ? 'There is no ad data here.' : 'No ad data yet. Press Refresh next to Google ads at the top.')); return; }
-  $('ads-sub').textContent = `Google ads from the brands' own accounts${D.google ? `, shown between ${day(D.google.from)} and ${day(D.google.to)}` : ''}. Google does not say which ads are for TVs: "Consumer electronics" is the closest group and also holds other electronics.${D.meta ? ' Meta lists ordinary ads only if they reached someone in the EU, so ads shown only in Norway or Iceland are missing. Meta figures cover TV ads only.' : ' Meta is not connected, so Facebook and Instagram are missing.'}`;
+  $('ads-sub').textContent = `Google ads from the brands' own accounts${D.google ? `, shown between ${day(D.google.from)} and ${day(D.google.to)}` : ''}. Ads that Google files under "Internet & Telecom", which are mostly for phones, are left out. Google does not say which ads are for TVs: "Consumer electronics" is the closest group and also holds other electronics, including some phones.${D.meta ? ' Meta lists ordinary ads only if they reached someone in the EU, so ads shown only in Norway or Iceland are missing. Meta figures cover TV ads only.' : ' Meta is not connected, so Facebook and Instagram are missing.'}`;
 
   const by = (b) => rows.filter((r) => r.brand === b.id);
   const stats = BRANDS.map((b) => summarise(by(b), A));
@@ -276,10 +277,15 @@ async function follow(job) {
   $('refresh-msg').textContent = Object.entries(job.results || {}).map(([k, r]) => `${NAMES[k]}: ${r.state === 'ok' ? r.message : `${r.state === 'failed' ? 'failed' : 'not connected'}. ${r.message}`}`).join('  •  ');
 }
 
+// The public site has no server, so the visitor's browser makes the report. The site's own notice always goes along.
+const siteReport = (options) => new Blob([fillReport(JSON.parse($('report-template').textContent), reportData(D, { ...options, note: [options.note.trim(), REPORT.note].filter(Boolean).join('\n\n') }))], { type: 'text/html' });
+// Tells the visitor whose figures they are about to share.
+const siteFigures = () => `Ad figures in the report: ${['google', 'meta'].map((k) => `${NAMES[k]}, ${D[k] ? `${D.own[k] ? 'your own' : 'published by this site'}, ${isoDay(localDay(D[k].fetchedAt))}` : 'none'}`).join('. ')}.`;
+
 function setUpReportDialog() {
   const dialog = $('report-dialog'), form = $('report-form');
   $('save-report').hidden = false;
-  $('save-report').onclick = () => { $('rd-title').value ||= $('title').textContent; $('rd-msg').textContent = ''; dialog.showModal(); };
+  $('save-report').onclick = () => { $('rd-title').value ||= $('title').textContent; $('rd-msg').textContent = ''; $('rd-data').hidden = !SITE; if (SITE) $('rd-data').textContent = siteFigures(); dialog.showModal(); };
   $('rd-cancel').onclick = () => dialog.close();
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -288,7 +294,8 @@ function setUpReportDialog() {
     $('rd-msg').textContent = 'Creating the report…';
     try {
       const { country, channel, area, outlet, brand } = state;
-      const blob = await (await api('/api/report', { title: $('rd-title').value, note: $('rd-note').value, sections, state: { country, channel, area, outlet, brand }, assumptions: { search: A.search, youtube: A.youtube, other: A.other, meta: A.meta } })).blob();
+      const options = { title: $('rd-title').value, note: $('rd-note').value, sections, state: { country, channel, area, outlet, brand }, assumptions: { search: A.search, youtube: A.youtube, other: A.other, meta: A.meta } };
+      const blob = SITE ? siteReport(options) : await (await api('/api/report', options)).blob();
       const url = URL.createObjectURL(blob);
       h('a', { href: url, download: `tv-overview-${localDay()}.html` }).click();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -349,8 +356,9 @@ try {
     $('report-note').textContent = REPORT.note; $('report-note').hidden = !REPORT.note;
   }
   await load();
+  if (!REPORT || SITE) setUpReportDialog();
   if (!REPORT) {
-    setUpReportDialog(); setUpConnectDialogs();
+    setUpConnectDialogs();
     const job = await (await api('/api/refresh')).json();
     if (job.running) follow(job).catch((e) => { $('refresh-msg').textContent = `Lost contact with the dashboard: ${e.message}`; });
   }

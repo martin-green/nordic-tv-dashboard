@@ -1,10 +1,12 @@
 // Google ads from Google's public BigQuery dataset, the official export of the Ads Transparency Center.
-// It has no ad text or landing page, so ads are matched on advertiser name and cover all products.
+// It has no ad text or landing page, so ads are matched on advertiser name and cover all products except most phones.
 import { monthsAgo, sleep, ymd } from './common.js';
 
 const TABLE = 'bigquery-public-data.google_ads_transparency_center.creative_stats';
 const API = 'https://bigquery.googleapis.com/bigquery/v2/projects';
 const LINK = 'https://adstransparency.google.com/advertiser';
+// Google's topic for phone ads. Some phone ads are under its electronics topics and cannot be told apart from TVs.
+export const PHONES = 'Internet & Telecom';
 const FORMAT = { TEXT: 'text', IMAGE: 'image', VIDEO: 'video' };
 // Where an ad most likely ran when Google gives no split between surfaces.
 const LIKELY = { text: 'search', video: 'youtube' };
@@ -45,7 +47,7 @@ export function build(rows, cfg, topics, from, to) {
   const start = dashed(from), ads = [];
   for (const r of rows) {
     const brand = brandFor(r, cfg.brands);
-    if (!brand) continue;
+    if (!brand || r.topic === PHONES) continue;
     const format = FORMAT[r.format] || 'other', countries = {};
     for (const g of r.regions) {
       countries[g.c] = {

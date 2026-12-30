@@ -68,9 +68,10 @@ test('Google: refusals say what to do', () => {
   assert.equal(explainGoogle('Something else.', 'p'), 'BigQuery: Something else.');
 });
 
-test('Google: scales ads that began before the window', () => {
+test('Google: leaves out phone ads and scales ads that began before the window', () => {
+  const phone = { id: 'C2', advertiserId: 'A1', name: 'Hisense', format: 'TEXT', topic: 'Internet & Telecom', regions: [] };
   const row = (f) => ({ id: 'C1', advertiserId: 'A1', name: 'Hisense', format: 'VIDEO', topic: 'Electronics', regions: [{ c: 'SE', f, l: '2026-01-10', lo: 1000, hi: 2000, s: null }] });
-  const { ads } = build([row('2025-12-22'), row('2026-01-01')], config(), ['Electronics'], 20260101, 20261231);
+  const { ads } = build([phone, row('2025-12-22'), row('2026-01-01')], config(), ['Electronics'], 20260101, 20261231);
   assert.deepEqual(ads.map((x) => x.countries.SE.share), [0.5, 1]);
   assert.deepEqual([ads[0].area, ads[0].countries.SE.first, ads[0].format], ['electronics', 20251222, 'video']);
 });
